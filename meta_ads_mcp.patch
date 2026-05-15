@@ -1,0 +1,27 @@
+--- a/meta_ads_mcp/core/api.py
++++ b/meta_ads_mcp/core/api.py
+@@
+ import os
++
++# --- Creative Roulette DTU swap (Bundle 6) ---
++DTU_MODE = os.environ.get("META_TARGET") == "DTU"
++DTU_BASE_URL = os.environ.get("DTU_BASE_URL", "http://localhost:8000")
++# --- end DTU swap ---
++
+ META_GRAPH_API_VERSION = "v24.0"
+-META_GRAPH_API_BASE = f"https://graph.facebook.com/{META_GRAPH_API_VERSION}"
++META_GRAPH_API_BASE = (
++    DTU_BASE_URL if DTU_MODE
++    else f"https://graph.facebook.com/{META_GRAPH_API_VERSION}"
++)
+@@
+     if not access_token:
+-        return {"error": {"message": "No access token provided", "code": 190}}
++        if DTU_MODE:
++            access_token = os.environ.get("DTU_TOKEN", "dtu-dev")
++        else:
++            return {"error": {"message": "No access token provided", "code": 190}}
+@@
+-    if app_secret:
++    if app_secret and not DTU_MODE:
+         appsecret_proof = hmac.new(
