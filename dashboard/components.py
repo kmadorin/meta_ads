@@ -121,3 +121,8 @@ def render_wallet_gauge(balance_cents: int, cap_cents: int = 5000) -> None:
         ),
         unsafe_allow_html=True,
     )
+
+
+ad_card = render_ad_card
+tx_row = render_tx_row
+decision_row = render_decision_row

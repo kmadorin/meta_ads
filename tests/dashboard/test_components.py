@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
 from dashboard.components import (
     ad_card_html,
     decision_row_html,
@@ -88,3 +92,29 @@ def test_wallet_color_bands() -> None:
     assert wallet_color(1500) == "#f59e0b"
     assert wallet_color(900) == "#ef4444"
     assert wallet_color(0) == "#ef4444"
+
+
+def test_ad_card_renders_via_apptest(tmp_path: Path) -> None:
+    script = tmp_path / "page.py"
+    script.write_text(
+        "from dashboard.components import ad_card\n"
+        "ad_card(\n"
+        "    {'id': '1202000000000a1', 'hook_category': 'FOMO', 'lifecycle_state': 'STEADY', 'daily_budget': 1500, 'fingerprint': 'fp_xyz'},\n"
+        "    {'ctr': 1.23, 'purchase_roas': 2.5},\n"
+        ")\n"
+    )
+    app = AppTest.from_file(str(script))
+    app.run(timeout=5)
+    assert not app.exception
+    blob = "\n".join(markdown.value for markdown in app.markdown)
+    assert "00a1" in blob
+    assert "FOMO" in blob
+    assert "STEADY" in blob
+
+
+def test_tx_row_and_decision_row_aliases_exist() -> None:
+    from dashboard.components import ad_card, decision_row, tx_row
+
+    assert callable(ad_card)
+    assert callable(tx_row)
+    assert callable(decision_row)
