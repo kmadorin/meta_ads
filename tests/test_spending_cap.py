@@ -51,6 +51,14 @@ def _run(ctx: dict, home: Path) -> dict:
     return json.loads(proc.stdout)
 
 
+def _seed_ledger(home: Path, entries: list[dict]) -> None:
+    ledger = home / ".ows" / "ledgers" / "creative-roulette.jsonl"
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    with ledger.open("w", encoding="utf-8") as handle:
+        for entry in entries:
+            handle.write(json.dumps(entry) + "\n")
+
+
 def test_allowlist_allow(tmp_path) -> None:
     out = _run(_ctx(ALLOWED_RECIPIENT), tmp_path)
     assert out == {"allow": True}
@@ -81,3 +89,41 @@ def test_missing_recipient(tmp_path) -> None:
 
     ledger = tmp_path / ".ows" / "ledgers" / "creative-roulette.jsonl"
     assert not ledger.exists()
+
+
+def test_hourly_cap_exceeded(tmp_path) -> None:
+    base_ts = "2026-05-15T12:30:00Z"
+    _seed_ledger(
+        tmp_path,
+        [
+            {
+                "timestamp": base_ts,
+                "to": ALLOWED_RECIPIENT,
+                "value": "1000000",
+                "chain_id": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+            }
+            for _ in range(10)
+        ],
+    )
+
+    out = _run(_ctx(ALLOWED_RECIPIENT, value="1", ts="2026-05-15T12:45:00Z"), tmp_path)
+    assert out["allow"] is False
+    assert out["reason"] == "hourly cap exceeded"
+
+
+def test_daily_cap_exceeded(tmp_path) -> None:
+    entries = []
+    for i in range(50):
+        entries.append(
+            {
+                "timestamp": f"2026-05-15T{i // 3:02d}:{(i % 3) * 20:02d}:00Z",
+                "to": ALLOWED_RECIPIENT,
+                "value": "1000000",
+                "chain_id": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+            }
+        )
+    _seed_ledger(tmp_path, entries)
+
+    out = _run(_ctx(ALLOWED_RECIPIENT, value="1", ts="2026-05-15T23:30:00Z"), tmp_path)
+    assert out["allow"] is False
+    assert out["reason"] == "daily cap exceeded"

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 CAP_PER_DAY = 50_000_000
@@ -24,6 +25,41 @@ def _append_ledger(entry: dict) -> None:
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     with ledger_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(entry) + "\n")
+
+
+def _parse_timestamp(value: str) -> datetime:
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+    return datetime.fromisoformat(normalized).astimezone(timezone.utc)
+
+
+def _read_ledger() -> list[dict]:
+    ledger_path = _ledger_path()
+    if not ledger_path.exists():
+        return []
+
+    entries: list[dict] = []
+    for line in ledger_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            entries.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return entries
+
+
+def _sum_window(ledger: list[dict], now: datetime, window: timedelta) -> int:
+    cutoff = now - window
+    total = 0
+    for entry in ledger:
+        try:
+            timestamp = _parse_timestamp(entry["timestamp"])
+            value = int(entry["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if cutoff < timestamp <= now:
+            total += value
+    return total
 
 
 def _deny(reason: str) -> None:
@@ -57,6 +93,18 @@ def main() -> None:
         _deny("missing recipient")
     if recipient not in ALLOWLIST:
         _deny("recipient not allowlisted")
+
+    try:
+        now = _parse_timestamp(ctx["timestamp"])
+        value = int(tx["value"])
+    except (KeyError, TypeError, ValueError):
+        _deny("invalid timestamp or value")
+
+    ledger = _read_ledger()
+    if _sum_window(ledger, now, timedelta(hours=1)) + value > CAP_PER_HOUR:
+        _deny("hourly cap exceeded")
+    if _sum_window(ledger, now, timedelta(days=1)) + value > CAP_PER_DAY:
+        _deny("daily cap exceeded")
 
     _allow(ctx)
 
