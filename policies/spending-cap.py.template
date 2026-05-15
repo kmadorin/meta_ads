@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+CAP_PER_DAY = 50_000_000
+CAP_PER_HOUR = 10_000_000
+
+ALLOWLIST = {"@@DTU_TREASURY@@"}
+
+
+def _ledger_path() -> Path:
+    return Path(os.environ["HOME"]) / ".ows" / "ledgers" / "creative-roulette.jsonl"
+
+
+def _read_context() -> dict:
+    return json.loads(sys.stdin.read())
+
+
+def _append_ledger(entry: dict) -> None:
+    ledger_path = _ledger_path()
+    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    with ledger_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry) + "\n")
+
+
+def _deny(reason: str) -> None:
+    print(json.dumps({"allow": False, "reason": reason}))
+    raise SystemExit(0)
+
+
+def _allow(ctx: dict) -> None:
+    tx = ctx["transaction"]
+    _append_ledger(
+        {
+            "timestamp": ctx["timestamp"],
+            "to": tx["to"],
+            "value": tx["value"],
+            "chain_id": ctx["chain_id"],
+        }
+    )
+    print(json.dumps({"allow": True}))
+    raise SystemExit(0)
+
+
+def main() -> None:
+    try:
+        ctx = _read_context()
+    except json.JSONDecodeError:
+        _deny("invalid context json")
+
+    tx = ctx.get("transaction") or {}
+    recipient = tx.get("to")
+    if not recipient:
+        _deny("missing recipient")
+    if recipient not in ALLOWLIST:
+        _deny("recipient not allowlisted")
+
+    _allow(ctx)
+
+
+if __name__ == "__main__":
+    main()
