@@ -158,7 +158,22 @@ T+5:00   Submit / pitch
 - `image_proxy/__init__.py`, `image_proxy/main.py` (hello)
 - `dashboard/app.py` (Streamlit "Creative Roulette" placeholder)
 - `agent/system_prompt.md` (TODO marker)
-- `agent/brief.example.json` (the ZenWick brief)
+- `agent/brief.example.json` — ZenWick brief, exact content:
+  ```json
+  {
+    "brand": "ZenWick Candles",
+    "product": "Hand-poured soy candles, $34 each, 60-hour burn",
+    "differentiator": "Small-batch scents inspired by hotel lobbies — Aman, Soho House, Park Hyatt",
+    "audience": "US women 28-45, home decor interest, household income $75k+",
+    "budget_usdc_per_day": 50,
+    "duration_days": 5,
+    "objective": "OUTCOME_SALES",
+    "landing_page": "https://zenwick.example.com/lp1",
+    "brand_voice": "cozy, premium, no clichés, no 'self-care' jargon",
+    "do_not": ["use 'treat yourself'", "use 'me time'", "religious symbolism", "celebrity references"],
+    "must": ["evoke specific scenes (rain on window, tea steam, evening light)", "concrete sensory detail"]
+  }
+  ```
 - `policies/spending-cap.json` (declarative-rules-only stub, no executable yet)
 - `scripts/start_all.sh` — launches DTU + image proxy + dashboard in three tmux panes
 - `scripts/smoke.sh` — curls `/` on each service
