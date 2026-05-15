@@ -1,8 +1,26 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="DTU")
+from dtu.db import init_db
+from dtu.errors import register_error_handlers
+
+
+def register_routes(app: FastAPI) -> None:
+    return None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(title="DTU", lifespan=lifespan)
+register_error_handlers(app)
+register_routes(app)
 
 
 @app.get("/")
