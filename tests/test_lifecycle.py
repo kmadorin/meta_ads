@@ -65,3 +65,69 @@ def test_pending_review_to_active_after_30_sim_min(monkeypatch) -> None:
             "SELECT lifecycle_state FROM ads WHERE id='120200000000001'"
         ).fetchone()
     assert row["lifecycle_state"] == "LEARNING"
+
+
+def test_learning_to_steady_after_24_sim_hours() -> None:
+    now = sim_now()
+    entered = (now - timedelta(hours=25)).isoformat()
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO ads("
+            "id, account_id, name, adset_id, creative_id, status, review_status, "
+            "lifecycle_state, state_entered_at, fingerprint, created_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                "120200000000002",
+                "act_X",
+                "a",
+                "as1",
+                "cr1",
+                "ACTIVE",
+                "APPROVED",
+                "LEARNING",
+                entered,
+                "fp",
+                entered,
+            ),
+        )
+
+    advance_lifecycle()
+
+    with db() as conn:
+        row = conn.execute(
+            "SELECT lifecycle_state FROM ads WHERE id='120200000000002'"
+        ).fetchone()
+    assert row["lifecycle_state"] == "STEADY"
+
+
+def test_steady_to_fatiguing_after_4_sim_days() -> None:
+    now = sim_now()
+    entered = (now - timedelta(days=5)).isoformat()
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO ads("
+            "id, account_id, name, adset_id, creative_id, status, review_status, "
+            "lifecycle_state, state_entered_at, fingerprint, created_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                "120200000000003",
+                "act_X",
+                "a",
+                "as1",
+                "cr1",
+                "ACTIVE",
+                "APPROVED",
+                "STEADY",
+                entered,
+                "fp",
+                entered,
+            ),
+        )
+
+    advance_lifecycle()
+
+    with db() as conn:
+        row = conn.execute(
+            "SELECT lifecycle_state FROM ads WHERE id='120200000000003'"
+        ).fetchone()
+    assert row["lifecycle_state"] == "FATIGUING"
