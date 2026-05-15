@@ -8,7 +8,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from dtu.db import db
-from dtu.lifecycle import advance_lifecycle, lifecycle_loop, sim_now
+from dtu.lifecycle import advance_lifecycle, lifecycle_loop, reset_review_on_creative_change, sim_now
 
 
 def test_sim_now_advances_by_multiplier() -> None:
@@ -158,3 +158,42 @@ async def test_app_startup_registers_lifecycle_task() -> None:
             assert not app.state.lifecycle_task.done()
 
     assert app.state.lifecycle_task.cancelled()
+
+
+def test_reset_review_on_creative_change() -> None:
+    now_iso = sim_now().isoformat()
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO ads("
+            "id, account_id, name, adset_id, creative_id, status, review_status, "
+            "review_feedback, lifecycle_state, state_entered_at, fingerprint, created_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                "120200000000040",
+                "act_X",
+                "a",
+                "as1",
+                "cr_old",
+                "PAUSED",
+                "REJECTED",
+                "low_quality_image",
+                "REJECTED",
+                now_iso,
+                "fp",
+                now_iso,
+            ),
+        )
+
+    reset_review_on_creative_change("120200000000040", new_creative_id="cr_new")
+
+    with db() as conn:
+        row = conn.execute(
+            "SELECT review_status, review_feedback, lifecycle_state, creative_id "
+            "FROM ads WHERE id=?",
+            ("120200000000040",),
+        ).fetchone()
+
+    assert row["review_status"] == "PENDING_REVIEW"
+    assert row["review_feedback"] is None
+    assert row["lifecycle_state"] == "PENDING_REVIEW"
+    assert row["creative_id"] == "cr_new"

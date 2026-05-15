@@ -5,7 +5,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from dtu import review_feedback
-from dtu.db import db
+from dtu.db import db, iso_now
 
 
 def _read_state() -> tuple[float, float]:
@@ -97,3 +97,13 @@ async def lifecycle_loop(interval_seconds: float = 2.0) -> None:
     while True:
         await asyncio.to_thread(advance_lifecycle)
         await asyncio.sleep(interval_seconds)
+
+
+def reset_review_on_creative_change(ad_id: str, new_creative_id: str) -> None:
+    now_iso = iso_now()
+    with db() as conn:
+        conn.execute(
+            "UPDATE ads SET creative_id=?, review_status='PENDING_REVIEW', review_feedback=NULL, "
+            "lifecycle_state='PENDING_REVIEW', state_entered_at=? WHERE id=?",
+            (new_creative_id, now_iso, ad_id),
+        )
