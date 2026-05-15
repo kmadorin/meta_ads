@@ -110,30 +110,29 @@ async def update_node(node_id: str, request: Request, conn=Depends(get_conn)) ->
     if table == "ads":
         new_creative_id = _normalize_ad_creative_update(form)
         if new_creative_id is not None:
-            assignments.extend(
-                [
-                    "creative_id=?",
-                    "review_status=?",
-                    "review_feedback=?",
-                    "lifecycle_state=?",
-                    "state_entered_at=?",
-                ]
-            )
-            values.extend(
-                [
-                    new_creative_id,
-                    "PENDING_REVIEW",
-                    None,
-                    "PENDING_REVIEW",
-                    iso_now(),
-                ]
-            )
             try:
                 from dtu.lifecycle import reset_review_on_creative_change
             except ImportError:
-                pass
+                assignments.extend(
+                    [
+                        "creative_id=?",
+                        "review_status=?",
+                        "review_feedback=?",
+                        "lifecycle_state=?",
+                        "state_entered_at=?",
+                    ]
+                )
+                values.extend(
+                    [
+                        new_creative_id,
+                        "PENDING_REVIEW",
+                        None,
+                        "PENDING_REVIEW",
+                        iso_now(),
+                    ]
+                )
             else:
-                reset_review_on_creative_change(conn, node_id, new_creative_id)
+                reset_review_on_creative_change(node_id, new_creative_id)
 
     for key, value in form.items():
         if key not in allowed or key in {"creative", "creative_id"}:
