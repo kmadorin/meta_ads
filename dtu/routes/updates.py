@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from dtu.db import get_conn, iso_now
@@ -30,6 +32,57 @@ def _normalize_ad_creative_update(form: dict[str, object]) -> str | None:
     if creative_id:
         return str(creative_id)
     return None
+
+
+def _serialize_row(table: str, row) -> dict[str, object]:
+    if table == "campaigns":
+        return {
+            "id": row["id"],
+            "account_id": row["account_id"],
+            "name": row["name"],
+            "objective": row["objective"],
+            "status": row["status"],
+            "buying_type": row["buying_type"],
+            "special_ad_categories": json.loads(row["special_ad_categories_json"]),
+            "created_time": row["created_at"],
+        }
+    if table == "adsets":
+        return {
+            "id": row["id"],
+            "account_id": row["account_id"],
+            "campaign_id": row["campaign_id"],
+            "name": row["name"],
+            "daily_budget": row["daily_budget"],
+            "billing_event": row["billing_event"],
+            "optimization_goal": row["optimization_goal"],
+            "bid_strategy": row["bid_strategy"],
+            "targeting": json.loads(row["targeting_json"]),
+            "status": row["status"],
+            "start_time": row["start_time"],
+            "created_time": row["created_at"],
+        }
+    if table == "ads":
+        return {
+            "id": row["id"],
+            "account_id": row["account_id"],
+            "name": row["name"],
+            "adset_id": row["adset_id"],
+            "creative_id": row["creative_id"],
+            "status": row["status"],
+            "review_status": row["review_status"],
+            "review_feedback": row["review_feedback"],
+            "lifecycle_state": row["lifecycle_state"],
+            "created_time": row["created_at"],
+        }
+    return {
+        "id": row["id"],
+        "account_id": row["account_id"],
+        "name": row["name"],
+        "object_story_spec": json.loads(row["object_story_spec_json"]),
+        "image_url": row["image_url"],
+        "body_text": row["body_text"],
+        "created_time": row["created_at"],
+    }
 
 
 @router.post("/{node_id}")
@@ -98,3 +151,18 @@ async def update_node(node_id: str, request: Request, conn=Depends(get_conn)) ->
     values.append(node_id)
     conn.execute(f"UPDATE {table} SET {', '.join(assignments)} WHERE id=?", values)
     return {"success": True}
+
+
+@router.get("/{node_id}")
+async def get_node(node_id: str, conn=Depends(get_conn)) -> dict[str, object]:
+    if not node_id.isdigit():
+        raise HTTPException(status_code=404, detail=f"node not found: {node_id}")
+
+    table = _find_table(conn, node_id)
+    if table is None:
+        raise HTTPException(status_code=404, detail=f"node not found: {node_id}")
+
+    row = conn.execute(f"SELECT * FROM {table} WHERE id=?", (node_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"node not found: {node_id}")
+    return _serialize_row(table, row)
