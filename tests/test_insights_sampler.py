@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dtu.insights_sampler import fingerprint, nearest_seed
+import statistics
+
+from dtu.insights_sampler import fingerprint, nearest_seed, sample_insights
 
 
 def test_fingerprint_is_stable_and_distinct() -> None:
@@ -30,3 +32,24 @@ def test_nearest_seed_returns_closest_by_token_overlap() -> None:
 
     hit = nearest_seed("Stop apologizing for your living room. now", seeds)
     assert hit["id"] == "seed_001"
+
+
+def test_sample_insights_shape_and_ctr_band() -> None:
+    seeds = [{"id": "s", "body_text": "candle warm cozy", "approx_ctr": 2.0, "approx_roas": 3.0}]
+    ad_row = {
+        "id": "120200000000010",
+        "body_text": "candle warm cozy evening",
+        "image_url": "img.jpg",
+        "lifecycle_state": "STEADY",
+    }
+
+    samples = [sample_insights(ad_row, sim_day=2, seeds=seeds) for _ in range(50)]
+    ctrs = [float(sample["ctr"]) for sample in samples]
+    mean_ctr = statistics.mean(ctrs)
+
+    assert 1.0 <= mean_ctr <= 3.0
+    assert samples[0]["ad_id"] == "120200000000010"
+    assert isinstance(samples[0]["impressions"], str)
+    assert isinstance(samples[0]["clicks"], str)
+    assert isinstance(samples[0]["conversions"], list)
+    assert isinstance(samples[0]["purchase_roas"], list)
