@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "meta-ads": {
+      "command": "python",
+      "args": ["-m", "meta_ads_mcp"],
+      "env": {
+        "META_TARGET": "DTU",
+        "DTU_BASE_URL": "http://localhost:8000",
+        "DTU_TOKEN": "dtu-dev"
+      }
+    }
+  }
+}
