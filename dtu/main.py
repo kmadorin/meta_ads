@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from dtu.db import init_db
 from dtu.errors import register_error_handlers
 from dtu.lifecycle import lifecycle_loop
+from dtu.x402_asgi import X402Middleware, topup_resolver
 
 
 def register_routes(app: FastAPI) -> None:
@@ -64,6 +65,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="DTU", lifespan=lifespan)
 register_error_handlers(app)
 register_routes(app)
+app.add_middleware(X402Middleware, resolver=topup_resolver)
 
 
 @app.get("/")
