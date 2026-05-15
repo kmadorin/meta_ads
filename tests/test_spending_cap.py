@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 POLICY_TEMPLATE = ROOT / "policies" / "spending-cap.py.template"
 POLICY_LIVE = ROOT / "policies" / "spending-cap.py"
 ALLOWED_RECIPIENT = "9xQeWvG816bUx9EPfEZSh8P4iC5Q6jK7tN6tA9H7xR2k"
+RANDOM_RECIPIENT = "7YWHX9Vq8z9r4VJfP2yLq4L4QhU95QmNdrD8WqQGm8r1"
 
 
 def _ctx(
@@ -59,3 +60,24 @@ def test_allowlist_allow(tmp_path) -> None:
     entry = json.loads(ledger.read_text().strip())
     assert entry["to"] == ALLOWED_RECIPIENT
     assert entry["value"] == "1000000"
+
+
+def test_allowlist_deny(tmp_path) -> None:
+    out = _run(_ctx(RANDOM_RECIPIENT), tmp_path)
+    assert out["allow"] is False
+    assert out["reason"] == "recipient not allowlisted"
+
+    ledger = tmp_path / ".ows" / "ledgers" / "creative-roulette.jsonl"
+    assert not ledger.exists()
+
+
+def test_missing_recipient(tmp_path) -> None:
+    ctx = _ctx(ALLOWED_RECIPIENT)
+    ctx["transaction"].pop("to")
+
+    out = _run(ctx, tmp_path)
+    assert out["allow"] is False
+    assert out["reason"] == "missing recipient"
+
+    ledger = tmp_path / ".ows" / "ledgers" / "creative-roulette.jsonl"
+    assert not ledger.exists()
