@@ -5,3 +5,7 @@ __pycache__/
 image_proxy/cache/
 .venv/
 .pytest_cache/
+.run/
+.tmux/
+policies/spending-cap.json
+policies/spending-cap.py
