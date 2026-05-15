@@ -520,5 +520,145 @@ Decision: **image gen + topup are the paid TXs** that prove scorecard axis 4. In
 - OWS ledger: `~/.ows/ledgers/creative-roulette.jsonl` (created on first signing).
 - All Python: 3.11+. Pin in `requirements.txt`.
 - All money: integer cents in code, micro-USDC strings on the wire.
-- All time on the wire: ISO-8601 with `+0000` Meta-style (no `Z`).
 - All IDs returned: strings, never integers.
+
+## 11. Canonical decisions (post-review patches — supersede any conflicting plan text)
+
+These resolve contract drift detected by the cross-plan review. **Every plan and implementation MUST follow these. Where a plan file says otherwise, this section wins.**
+
+### 11.1 DB connection shape
+
+`dtu/db.py` exposes TWO functions:
+
+```python
+from contextlib import contextmanager
+from typing import Iterator
+import sqlite3, os
+
+DB_PATH = os.environ.get("DTU_DB_PATH", "dtu/dtu.sqlite")  # CANONICAL env name
+
+@contextmanager
+def db() -> Iterator[sqlite3.Connection]:
+    """Context-manager form. Use everywhere except FastAPI Depends()."""
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+def get_conn() -> Iterator[sqlite3.Connection]:
+    """FastAPI dependency form. Use ONLY with Depends(get_conn)."""
+    with db() as conn:
+        yield conn
+```
+
+**Usage rule:**
+- FastAPI route handlers: `conn = Depends(get_conn)`
+- Background tasks, scripts, lifecycle loop: `with db() as conn:`
+- **Never** `with get_conn() as c:` — generators do not implement `__enter__`.
+
+### 11.2 DB env var name
+
+**Canonical: `DTU_DB_PATH`**. Any plan referencing `DTU_SQLITE_PATH` or `CREATIVE_ROULETTE_DB` must rename. `dtu/db.py` reads `DTU_DB_PATH`; every other module reads the path via `dtu.db.DB_PATH` (not env directly).
+
+### 11.3 ISO timestamp format
+
+Internal-only: `iso_now()` returns `datetime.now(timezone.utc).isoformat()` (yields `2026-05-15T12:34:56.789012+00:00`). All DB columns store this. All `datetime.fromisoformat()` calls work on this.
+
+Wire format on Meta-shaped responses: same string, NOT converted to `+0000`. The PRD's `+0000` example is reference-only — Pipeboard MCP and the agent prompt do not parse this field. If a tool insists on Meta's exact `+0000`, format only at the route boundary using `iso_now().replace('+00:00', '+0000')`.
+
+### 11.4 FastAPI router registration order
+
+`dtu/main.py` MUST call `register_routes(app)` once, in this order, after all routers are imported:
+
+```python
+def register_routes(app: FastAPI) -> None:
+    from dtu.routes import sim, decision_log, seed_peek, campaigns, adsets, ads, adcreatives, insights, topup
+    app.include_router(sim.router)
+    app.include_router(decision_log.router)
+    app.include_router(seed_peek.router)
+    app.include_router(campaigns.router)
+    app.include_router(adsets.router)
+    app.include_router(ads.router)
+    app.include_router(adcreatives.router)
+    app.include_router(insights.router)
+    app.include_router(topup.router)
+    # Bundle 9 stretch routers go HERE (before catchall):
+    try:
+        from dtu.stretch import youtube, tiktok
+        app.include_router(youtube.router)
+        app.include_router(tiktok.router)
+    except ImportError:
+        pass
+    # Catchall LAST:
+    from dtu.routes import updates
+    app.include_router(updates.router)
+```
+
+Bundle 2 plan's Task 12 (`main.py` wiring) must use this exact function. Bundles 3, 4, 9 do NOT re-register the catchall; they only add their routers to the imports list inside `register_routes()`.
+
+### 11.5 Ad update field whitelist
+
+`dtu/routes/updates.py` catchall update for ads MUST accept:
+
+```python
+AD_FIELDS = {"name", "status", "creative_id", "creative"}
+ADSET_FIELDS = {"name", "status", "daily_budget"}
+CAMPAIGN_FIELDS = {"name", "status"}
+CREATIVE_FIELDS = {"name"}
+```
+
+When `creative_id` (or `creative.creative_id` JSON-string) lands on an ad update, also reset `review_status` to `PENDING_REVIEW`, clear `review_feedback`, and set `lifecycle_state = 'PENDING_REVIEW'`, `state_entered_at = iso_now()`. This is the hook Bundle 3's `reset_review_on_creative_change` provides — Bundle 2 calls it. Function lives in `dtu/lifecycle.py`; Bundle 2's `updates.py` imports it inside the request handler (deferred import to avoid Bundle 3 prereq at Bundle 2 build time — handle ImportError by skipping the reset).
+
+### 11.6 OWS policy constants
+
+```python
+# policies/spending-cap.py
+CAP_PER_DAY = 50_000_000          # micro-USDC, 50 USDC
+CAP_PER_HOUR = 10_000_000          # micro-USDC, 10 USDC
+```
+
+Bundle 9 stretch policy:
+
+```python
+# policies/spending-cap-tight.py
+CAP_PER_DAY = 50_000_000
+CAP_PER_HOUR = 1_000_000           # 1 USDC — for live-deny demo
+```
+
+Any plan referencing `CAP_PER_HOUR_MICRO_USDC` must use `CAP_PER_HOUR`.
+
+### 11.7 OWS ALLOWLIST membership
+
+Single entry: `{DTU_TREASURY}` (Solana base58 address from `ows wallet info dtu-treasury`). Both `/topup` (Bundle 4 DTU) and image proxy (Bundle 4) send to the same treasury per design. The x402 facilitator does not receive funds — it's a verifier, not a recipient. Drop `FACILITATOR_ADDR` and `IMAGE_PROXY_ADDR` placeholders from any plan.
+
+### 11.8 setup_ows.sh idempotency
+
+Use template files: `policies/spending-cap.json.template` and `policies/spending-cap.py.template` checked into git with sentinels (`@@DTU_TREASURY@@`, `@@POLICY_ABS_PATH@@`). `scripts/setup_ows.sh` renders to `policies/spending-cap.json` and `policies/spending-cap.py` (gitignored). Re-running is safe.
+
+### 11.9 x402 Python SDK uncertainty
+
+Bundle 4 plan invents specific imports for `x402` Python SDK (`PaymentMiddlewareASGI`, `ExactSvmServerScheme`, etc.). The actual installed package may use different names. **Bundle 4's first build-time task is a 5-min spike**: `pip install x402 && python -c "import x402; help(x402)"`. Adjust imports based on real SDK. The wire-format tests (asserting 402 body shape) are SDK-agnostic and stay.
+
+### 11.10 Agent prompt fix
+
+Bundle 7's prompt references a balance check via `curl /act_X/balance-or-state`. Replace with `curl http://localhost:8000/dashboard/state` (provide simple read endpoint in Bundle 2 that returns aggregated state) OR direct SQLite read via Bash `sqlite3 dtu/dtu.sqlite "SELECT balance_cents FROM account_balance WHERE account_id='act_X'"`. Pick the sqlite3 path — fewer routes to add.
+
+### 11.11 Bundle 3 module-attribute monkeypatch
+
+When `dtu/lifecycle.py` calls `maybe_reject` from `dtu.review_feedback`, it MUST use module attribute lookup, not bound import:
+
+```python
+# dtu/lifecycle.py
+from dtu import review_feedback  # module import
+# ... later:
+feedback = review_feedback.maybe_reject(ad_row)
+```
+
+Not `from dtu.review_feedback import maybe_reject` — that binds the name and breaks pytest monkeypatch.
+
+### 11.12 Path correction for catchall updates
+
+Bundle 3 Task 12 references `dtu/routes/ads.py` for the creative-change reset hook. **Wrong path.** The catchall update handler lives in `dtu/routes/updates.py` (Bundle 2). Bundle 3 modifies `dtu/routes/updates.py` to import and call `lifecycle.reset_review_on_creative_change`.
