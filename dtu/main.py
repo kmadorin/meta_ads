@@ -21,11 +21,17 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(ads.router)
     app.include_router(adcreatives.router)
     try:
-        from dtu.routes import insights, topup
+        from dtu.routes import insights
     except ImportError:
         pass
     else:
         app.include_router(insights.router)
+
+    try:
+        from dtu.routes import topup
+    except ImportError:
+        pass
+    else:
         app.include_router(topup.router)
     try:
         from dtu.stretch import tiktok, youtube
