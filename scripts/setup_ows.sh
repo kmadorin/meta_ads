@@ -110,6 +110,24 @@ print(match.group(0))
 PY
 }
 
+extract_wallet_address_from_list() {
+  python - "$1" "$2" <<'PY'
+import re
+import sys
+
+text = sys.argv[1]
+wallet_name = sys.argv[2]
+pattern = re.compile(
+    rf"Name:\s+{re.escape(wallet_name)}.*?solana:[^\n]*→\s+([1-9A-HJ-NP-Za-km-z]{{32,44}})",
+    re.S,
+)
+match = pattern.search(text)
+if not match:
+    raise SystemExit(1)
+print(match.group(1))
+PY
+}
+
 extract_ows_key() {
   python - "$1" <<'PY'
 import re
@@ -154,9 +172,17 @@ PY
 
 lookup_treasury_address() {
   local wallet_info
+  local wallet_list
   wallet_info="$(ows wallet info --json dtu-treasury 2>/dev/null || true)"
   if [ -n "$wallet_info" ]; then
     if extract_base58_from_json "$wallet_info"; then
+      return 0
+    fi
+  fi
+
+  wallet_list="$(ows wallet list 2>/dev/null || true)"
+  if [ -n "$wallet_list" ]; then
+    if extract_wallet_address_from_list "$wallet_list" "dtu-treasury"; then
       return 0
     fi
   fi
