@@ -1,8 +1,51 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="DTU")
+from dtu.db import init_db
+from dtu.errors import register_error_handlers
+
+
+def register_routes(app: FastAPI) -> None:
+    from dtu.routes import adcreatives, adsets, ads, campaigns, decision_log, seed_peek, sim
+
+    app.include_router(sim.router)
+    app.include_router(decision_log.router)
+    app.include_router(seed_peek.router)
+    app.include_router(campaigns.router)
+    app.include_router(adsets.router)
+    app.include_router(ads.router)
+    app.include_router(adcreatives.router)
+    try:
+        from dtu.routes import insights, topup
+    except ImportError:
+        pass
+    else:
+        app.include_router(insights.router)
+        app.include_router(topup.router)
+    try:
+        from dtu.stretch import tiktok, youtube
+    except ImportError:
+        pass
+    else:
+        app.include_router(youtube.router)
+        app.include_router(tiktok.router)
+    from dtu.routes import updates
+
+    app.include_router(updates.router)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(title="DTU", lifespan=lifespan)
+register_error_handlers(app)
+register_routes(app)
 
 
 @app.get("/")
