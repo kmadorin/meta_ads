@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import time
-from datetime import timezone
+from datetime import timedelta, timezone
 
 from dtu.db import db
-from dtu.lifecycle import sim_now
+from dtu.lifecycle import advance_lifecycle, sim_now
 
 
 def test_sim_now_advances_by_multiplier() -> None:
@@ -26,3 +26,42 @@ def test_sim_now_advances_by_multiplier() -> None:
     delta = (t1 - t0).total_seconds()
     assert delta > 4800 * 0.04
     assert t0.tzinfo == timezone.utc
+
+
+def _insert_ad(state: str, entered_minutes_ago: int) -> str:
+    now = sim_now()
+    entered = (now - timedelta(minutes=entered_minutes_ago)).isoformat()
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO ads("
+            "id, account_id, name, adset_id, creative_id, status, review_status, "
+            "lifecycle_state, state_entered_at, fingerprint, created_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                "120200000000001",
+                "act_X",
+                "a",
+                "as1",
+                "cr1",
+                "ACTIVE",
+                "PENDING_REVIEW" if state == "PENDING_REVIEW" else "APPROVED",
+                state,
+                entered,
+                "fp",
+                entered,
+            ),
+        )
+    return "120200000000001"
+
+
+def test_pending_review_to_active_after_30_sim_min(monkeypatch) -> None:
+    monkeypatch.setattr("dtu.review_feedback.maybe_reject", lambda _id, rng=None: None)
+    _insert_ad("PENDING_REVIEW", entered_minutes_ago=31)
+
+    advance_lifecycle()
+
+    with db() as conn:
+        row = conn.execute(
+            "SELECT lifecycle_state FROM ads WHERE id='120200000000001'"
+        ).fetchone()
+    assert row["lifecycle_state"] == "LEARNING"

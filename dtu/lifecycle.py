@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
+from dtu import review_feedback
 from dtu.db import db
 
 
@@ -24,3 +25,68 @@ def sim_now() -> datetime:
     real_elapsed = max(0.0, time.time() - epoch_real)
     sim_elapsed = real_elapsed * multiplier + (ticked_sim_days * 86400)
     return datetime.fromtimestamp(epoch_real + sim_elapsed, tz=timezone.utc)
+
+
+PENDING_TO_ACTIVE = timedelta(minutes=30)
+LEARNING_TO_STEADY = timedelta(hours=24)
+STEADY_TO_FATIGUING = timedelta(days=4)
+
+
+def _set_state(
+    conn,
+    ad_id: str,
+    state: str,
+    now_iso: str,
+    *,
+    extra: dict[str, object] | None = None,
+) -> None:
+    assignments = ["lifecycle_state=?", "state_entered_at=?"]
+    values: list[object] = [state, now_iso]
+    if extra:
+        for key, value in extra.items():
+            assignments.append(f"{key}=?")
+            values.append(value)
+    values.append(ad_id)
+    conn.execute(
+        f"UPDATE ads SET {', '.join(assignments)} WHERE id=?",
+        values,
+    )
+
+
+def advance_lifecycle() -> None:
+    now = sim_now()
+    now_iso = now.isoformat()
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT id, lifecycle_state, state_entered_at FROM ads "
+            "WHERE lifecycle_state IN ('PENDING_REVIEW', 'ACTIVE', 'LEARNING', 'STEADY')"
+        ).fetchall()
+        for row in rows:
+            entered = datetime.fromisoformat(row["state_entered_at"])
+            age = now - entered
+            if row["lifecycle_state"] == "PENDING_REVIEW" and age >= PENDING_TO_ACTIVE:
+                feedback = review_feedback.maybe_reject(row["id"])
+                if feedback is not None:
+                    _set_state(
+                        conn,
+                        row["id"],
+                        "REJECTED",
+                        now_iso,
+                        extra={
+                            "review_status": "REJECTED",
+                            "review_feedback": feedback,
+                        },
+                    )
+                else:
+                    _set_state(
+                        conn,
+                        row["id"],
+                        "ACTIVE",
+                        now_iso,
+                        extra={"review_status": "APPROVED"},
+                    )
+                    _set_state(conn, row["id"], "LEARNING", now_iso)
+            elif row["lifecycle_state"] == "LEARNING" and age >= LEARNING_TO_STEADY:
+                _set_state(conn, row["id"], "STEADY", now_iso)
+            elif row["lifecycle_state"] == "STEADY" and age >= STEADY_TO_FATIGUING:
+                _set_state(conn, row["id"], "FATIGUING", now_iso)
