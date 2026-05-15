@@ -18,6 +18,23 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(adsets.router)
     app.include_router(ads.router)
     app.include_router(adcreatives.router)
+    try:
+        from dtu.routes import insights, topup
+    except ImportError:
+        pass
+    else:
+        app.include_router(insights.router)
+        app.include_router(topup.router)
+    try:
+        from dtu.stretch import tiktok, youtube
+    except ImportError:
+        pass
+    else:
+        app.include_router(youtube.router)
+        app.include_router(tiktok.router)
+    from dtu.routes import updates
+
+    app.include_router(updates.router)
 
 
 @asynccontextmanager
