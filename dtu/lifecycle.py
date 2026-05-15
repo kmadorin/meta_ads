@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -90,3 +91,9 @@ def advance_lifecycle() -> None:
                 _set_state(conn, row["id"], "STEADY", now_iso)
             elif row["lifecycle_state"] == "STEADY" and age >= STEADY_TO_FATIGUING:
                 _set_state(conn, row["id"], "FATIGUING", now_iso)
+
+
+async def lifecycle_loop(interval_seconds: float = 2.0) -> None:
+    while True:
+        await asyncio.to_thread(advance_lifecycle)
+        await asyncio.sleep(interval_seconds)

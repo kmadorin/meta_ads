@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from datetime import timedelta, timezone
 
+import pytest
+
 from dtu.db import db
-from dtu.lifecycle import advance_lifecycle, sim_now
+from dtu.lifecycle import advance_lifecycle, lifecycle_loop, sim_now
 
 
 def test_sim_now_advances_by_multiplier() -> None:
@@ -131,3 +134,12 @@ def test_steady_to_fatiguing_after_4_sim_days() -> None:
             "SELECT lifecycle_state FROM ads WHERE id='120200000000003'"
         ).fetchone()
     assert row["lifecycle_state"] == "FATIGUING"
+
+
+async def test_lifecycle_loop_cancellable() -> None:
+    task = asyncio.create_task(lifecycle_loop(interval_seconds=0.01))
+    await asyncio.sleep(0.05)
+    task.cancel()
+
+    with pytest.raises(asyncio.CancelledError):
+        await task
