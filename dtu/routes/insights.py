@@ -23,6 +23,37 @@ def _sim_day() -> int:
     return int(sim_now().timestamp() // 86400)
 
 
+@router.get("/act_{account_id}/insights")
+async def get_account_insights(
+    account_id: str,
+    level: str = "ad",
+    conn=Depends(get_conn),
+) -> dict[str, object]:
+    rows = conn.execute(
+        "SELECT ads.id, ads.lifecycle_state, adcreatives.body_text, adcreatives.image_url "
+        "FROM ads "
+        "LEFT JOIN adcreatives ON adcreatives.id = ads.creative_id "
+        "WHERE ads.account_id=?",
+        (f"act_{account_id}",),
+    ).fetchall()
+    sim_day = _sim_day()
+    seeds = _load_seeds()
+    data = [
+        sample_insights(
+            {
+                "id": row["id"],
+                "lifecycle_state": row["lifecycle_state"],
+                "body_text": row["body_text"],
+                "image_url": row["image_url"],
+            },
+            sim_day=sim_day,
+            seeds=seeds,
+        )
+        for row in rows
+    ]
+    return {"data": data, "paging": {"cursors": {"before": "", "after": ""}}}
+
+
 @router.get("/{ad_id}/insights")
 async def get_ad_insights(ad_id: str, conn=Depends(get_conn)) -> dict[str, object]:
     row = conn.execute(
