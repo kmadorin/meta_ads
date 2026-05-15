@@ -9,6 +9,7 @@ from tests.bundle6.fixtures.api_before import SNIPPET
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PATCH_FILE = REPO_ROOT / "meta_ads_mcp.patch"
+FORK_API = REPO_ROOT / "meta_ads_mcp_fork" / "meta_ads_mcp" / "core" / "api.py"
 
 
 def _apply_python_rewriter(src: str) -> str:
@@ -77,3 +78,14 @@ def test_python_rewriter_is_idempotent():
 def test_patched_module_compiles():
     patched = _apply_python_rewriter(SNIPPET)
     compile(patched, "<patched_api.py>", "exec")
+
+
+@pytest.mark.skipif(not FORK_API.exists(), reason="fork not installed; run scripts/install_mcp.sh")
+def test_fork_api_py_has_dtu_artifacts():
+    text = FORK_API.read_text()
+
+    assert "# --- Creative Roulette DTU swap (Bundle 6) ---" in text
+    assert 'DTU_MODE = os.environ.get("META_TARGET") == "DTU"' in text
+    assert "DTU_BASE_URL if DTU_MODE" in text
+    assert 'access_token = os.environ.get("DTU_TOKEN", "dtu-dev")' in text
+    assert "if app_secret and not DTU_MODE:" in text

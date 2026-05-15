@@ -6,6 +6,8 @@ FORK_DIR="${REPO_ROOT}/meta_ads_mcp_fork"
 TARGET="${FORK_DIR}/meta_ads_mcp/core/api.py"
 PATCH_FILE="${REPO_ROOT}/meta_ads_mcp.patch"
 MARKER="# --- Creative Roulette DTU swap (Bundle 6) ---"
+TOKEN_MARKER='access_token = os.environ.get("DTU_TOKEN", "dtu-dev")'
+APP_SECRET_MARKER="if app_secret and not DTU_MODE:"
 
 if [ -d "${REPO_ROOT}/.venv/bin" ]; then
   PATH="${REPO_ROOT}/.venv/bin:${PATH}"
@@ -23,8 +25,10 @@ if [ ! -f "${TARGET}" ]; then
   exit 1
 fi
 
-if grep -qF "${MARKER}" "${TARGET}"; then
-  echo "[install_mcp] patch already applied (marker found), skipping"
+if grep -qF "${MARKER}" "${TARGET}" \
+  && grep -qF "${TOKEN_MARKER}" "${TARGET}" \
+  && grep -qF "${APP_SECRET_MARKER}" "${TARGET}"; then
+  echo "[install_mcp] patch already applied (all DTU artifacts found), skipping"
 else
   echo "[install_mcp] applying patch"
   if ! (cd "${FORK_DIR}" && patch -p1 --forward --fuzz=3 < "${PATCH_FILE}"); then
@@ -42,8 +46,9 @@ inject = (
     'DTU_BASE_URL = os.environ.get("DTU_BASE_URL", "http://localhost:8000")\n'
     "# --- end DTU swap ---\n"
 )
-assert "import os\n" in src
-src = src.replace("import os\n", inject, 1)
+if "# --- Creative Roulette DTU swap (Bundle 6) ---" not in src:
+    assert "import os\n" in src
+    src = src.replace("import os\n", inject, 1)
 
 old_base = 'META_GRAPH_API_BASE = f"https://graph.facebook.com/{META_GRAPH_API_VERSION}"'
 new_base = (
@@ -68,8 +73,44 @@ new_guard = (
 )
 if old_guard in src:
     src = src.replace(old_guard, new_guard)
+else:
+    alt_guard = (
+        "    # Validate access token before proceeding\n"
+        "    if not access_token:\n"
+        '        logger.error("API request attempted with blank access token")\n'
+        "        return {\n"
+        '            "error": {\n'
+        '                "message": "Authentication Required",\n'
+        '                "details": "A valid access token is required to access the Meta API",\n'
+        '                "action_required": "Please authenticate first"\n'
+        "            }\n"
+        "        }\n"
+    )
+    alt_new_guard = (
+        "    # Validate access token before proceeding\n"
+        "    if not access_token:\n"
+        "        if DTU_MODE:\n"
+        '            access_token = os.environ.get("DTU_TOKEN", "dtu-dev")\n'
+        "        else:\n"
+        '            logger.error("API request attempted with blank access token")\n'
+        "            return {\n"
+        '                "error": {\n'
+        '                    "message": "Authentication Required",\n'
+        '                    "details": "A valid access token is required to access the Meta API",\n'
+        '                    "action_required": "Please authenticate first"\n'
+        "                }\n"
+        "            }\n"
+    )
+    if alt_guard in src:
+        src = src.replace(alt_guard, alt_new_guard)
 
-src = src.replace("    if app_secret:", "    if app_secret and not DTU_MODE:")
+if "    if app_secret and access_token:" in src:
+    src = src.replace("    if app_secret and access_token:", "    if app_secret and not DTU_MODE:")
+else:
+    src = src.replace("    if app_secret:", "    if app_secret and not DTU_MODE:")
+
+assert 'access_token = os.environ.get("DTU_TOKEN", "dtu-dev")' in src
+assert "if app_secret and not DTU_MODE:" in src
 p.write_text(src)
 print("[install_mcp] anchored rewrite complete")
 PY
