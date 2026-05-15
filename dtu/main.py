@@ -9,7 +9,9 @@ from dtu.errors import register_error_handlers
 
 
 def register_routes(app: FastAPI) -> None:
-    return None
+    from dtu.routes import sim
+
+    app.include_router(sim.router)
 
 
 @asynccontextmanager

@@ -10,6 +10,7 @@ from dtu import db as db_module
 def isolate_db(tmp_path, monkeypatch):
     path = tmp_path / "dtu.sqlite"
     monkeypatch.setattr(db_module, "DB_PATH", str(path))
+    db_module.init_db()
     yield
 
 
