@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime, timezone
+import time
 from typing import Any
 
-from dtu.db import DB_PATH
+from dtu import db as dtu_db
 
 
 def open_ro(path: str | None = None) -> sqlite3.Connection:
-    conn = sqlite3.connect(f"file:{path or DB_PATH}?mode=ro", uri=True)
+    conn = sqlite3.connect(f"file:{path or dtu_db.DB_PATH}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -112,3 +114,20 @@ def fetch_sim_time(conn: sqlite3.Connection) -> dict[str, Any]:
     except sqlite3.OperationalError:
         return {}
     return {row["key"]: row["value"] for row in cursor.fetchall()}
+
+
+def compute_sim_clock(sim_state: dict[str, Any]) -> dict[str, Any]:
+    try:
+        epoch_real = float(sim_state.get("epoch_real", time.time()))
+        multiplier = int(sim_state.get("multiplier", 4800))
+        ticked_sim_days = int(sim_state.get("ticked_sim_days", 0))
+    except (TypeError, ValueError):
+        return {}
+    elapsed_real = max(0.0, time.time() - epoch_real)
+    sim_seconds = int(elapsed_real * multiplier) + (ticked_sim_days * 86400)
+    sim_now = datetime.fromtimestamp(epoch_real + sim_seconds, tz=timezone.utc)
+    return {
+        "now": sim_now.isoformat(),
+        "sim_day": sim_seconds // 86400,
+        "multiplier": multiplier,
+    }
