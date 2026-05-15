@@ -56,13 +56,13 @@ start_background() {
   stop_pidfile "$RUN_DIR/image_proxy.pid"
   stop_pidfile "$RUN_DIR/dashboard.pid"
 
-  nohup "$uvicorn_bin" dtu.main:app --port "$DTU_PORT" >"$RUN_DIR/dtu.log" 2>&1 &
+  PYTHONPATH="$ROOT" nohup "$uvicorn_bin" dtu.main:app --port "$DTU_PORT" >"$RUN_DIR/dtu.log" 2>&1 &
   echo "$!" >"$RUN_DIR/dtu.pid"
 
-  nohup "$uvicorn_bin" image_proxy.main:app --port "$IMAGE_PROXY_PORT" >"$RUN_DIR/image_proxy.log" 2>&1 &
+  PYTHONPATH="$ROOT" nohup "$uvicorn_bin" image_proxy.main:app --port "$IMAGE_PROXY_PORT" >"$RUN_DIR/image_proxy.log" 2>&1 &
   echo "$!" >"$RUN_DIR/image_proxy.pid"
 
-  nohup "$streamlit_bin" run dashboard/app.py --server.port "$DASHBOARD_PORT" --server.headless true >"$RUN_DIR/dashboard.log" 2>&1 &
+  PYTHONPATH="$ROOT" nohup "$streamlit_bin" run dashboard/app.py --server.port "$DASHBOARD_PORT" --server.headless true >"$RUN_DIR/dashboard.log" 2>&1 &
   echo "$!" >"$RUN_DIR/dashboard.pid"
 
   echo "services launched in background"
@@ -73,11 +73,11 @@ start_tmux() {
   tmux_cmd="$(command -v tmux)"
   "$tmux_cmd" -S "$TMUX_SOCKET" kill-session -t "$SESSION" 2>/dev/null || true
   "$tmux_cmd" -S "$TMUX_SOCKET" new-session -d -s "$SESSION" -n services \
-    "cd '$ROOT' && $(resolve_bin uvicorn) dtu.main:app --port $DTU_PORT" || return 1
+    "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin uvicorn) dtu.main:app --port $DTU_PORT" || return 1
   "$tmux_cmd" -S "$TMUX_SOCKET" split-window -t "$SESSION:services" -h \
-    "cd '$ROOT' && $(resolve_bin uvicorn) image_proxy.main:app --port $IMAGE_PROXY_PORT" || return 1
+    "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin uvicorn) image_proxy.main:app --port $IMAGE_PROXY_PORT" || return 1
   "$tmux_cmd" -S "$TMUX_SOCKET" split-window -t "$SESSION:services" -v \
-    "cd '$ROOT' && $(resolve_bin streamlit) run dashboard/app.py --server.port $DASHBOARD_PORT --server.headless true" || return 1
+    "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin streamlit) run dashboard/app.py --server.port $DASHBOARD_PORT --server.headless true" || return 1
   "$tmux_cmd" -S "$TMUX_SOCKET" select-layout -t "$SESSION:services" tiled || return 1
   echo "tmux session '$SESSION' launched. Attach with: tmux -S $TMUX_SOCKET attach -t $SESSION"
 }
