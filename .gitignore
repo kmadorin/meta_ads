@@ -1,0 +1,11 @@
+.env
+*.sqlite
+__pycache__/
+*.pyc
+image_proxy/cache/
+.venv/
+.pytest_cache/
+.run/
+.tmux/
+policies/spending-cap.json
+policies/spending-cap.py
