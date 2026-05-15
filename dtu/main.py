@@ -9,11 +9,12 @@ from dtu.errors import register_error_handlers
 
 
 def register_routes(app: FastAPI) -> None:
-    from dtu.routes import adcreatives, adsets, campaigns, sim
+    from dtu.routes import adcreatives, adsets, ads, campaigns, sim
 
     app.include_router(sim.router)
     app.include_router(campaigns.router)
     app.include_router(adsets.router)
+    app.include_router(ads.router)
     app.include_router(adcreatives.router)
 
 
