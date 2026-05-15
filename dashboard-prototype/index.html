@@ -455,16 +455,19 @@
   }
   .c-thumb {
     aspect-ratio: 1 / 1;
-    background:
-      repeating-linear-gradient(45deg,
-        #EFE6D5 0 14px,
-        #F5EFE0 14px 28px);
+    background: var(--surface-2);
     display: grid;
     place-items: center;
     color: var(--muted-2);
     font-family: var(--mono);
     font-size: 11px;
     position: relative;
+    overflow: hidden;
+  }
+  .c-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .c-tag {
     position: absolute;
@@ -478,6 +481,7 @@
     color: var(--ink-2);
     text-transform: uppercase;
     letter-spacing: 0.06em;
+    z-index: 2;
   }
   .c-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
   .c-hook {
@@ -699,15 +703,18 @@
   .ad:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
   .ad-thumb {
     aspect-ratio: 4 / 3;
-    background:
-      repeating-linear-gradient(45deg,
-        #EFE6D5 0 14px,
-        #F5EFE0 14px 28px);
+    background: var(--surface-2);
     display: grid;
     place-items: center;
     color: var(--muted-2);
     font-family: var(--mono);
     font-size: 11px;
+    overflow: hidden;
+  }
+  .ad-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .ad-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
   .ad-hook {
@@ -1287,7 +1294,7 @@
     <div class="section-head"><h2>Top performers</h2><span class="hint">your money is being made here</span></div>
     <section class="winners">
       <article class="ad">
-        <div class="ad-thumb">creative · 1200×900</div>
+        <div class="ad-thumb"><img src="ad1.png" alt="ad 1"></div>
         <div class="ad-body">
           <span class="ad-state state-winning">Winning</span>
           <div class="ad-hook">“The candle that turns your couch into a retreat.”</div>
@@ -1299,7 +1306,7 @@
         </div>
       </article>
       <article class="ad">
-        <div class="ad-thumb">creative · 1080×1080</div>
+        <div class="ad-thumb"><img src="ad2.png" alt="ad 2"></div>
         <div class="ad-body">
           <span class="ad-state state-winning">Winning</span>
           <div class="ad-hook">“12,000 candle lovers can’t be wrong — neither can your living room.”</div>
@@ -1311,7 +1318,7 @@
         </div>
       </article>
       <article class="ad">
-        <div class="ad-thumb">creative · 1200×900</div>
+        <div class="ad-thumb"><img src="ad3.png" alt="ad 3"></div>
         <div class="ad-body">
           <span class="ad-state state-tiring">Tiring · rotating now</span>
           <div class="ad-hook">“Day 4 of feeling like you live in a spa.”</div>
@@ -1550,7 +1557,7 @@
       const cls = s === 'approved' ? 'approved' : s === 'rejected' ? 'rejected' : s === 'regen' ? 'regen' : '';
       return `
         <article class="creative ${cls}" data-i="${i}">
-          <div class="c-thumb"><span class="c-tag">${c.tag}</span>creative · 1080×1080</div>
+          <div class="c-thumb"><span class="c-tag">${c.tag}</span><img src="ad${i+1}.png" alt="creative image"></div>
           <div class="c-body">
             <div class="c-hook">${c.hook}</div>
             <div class="c-cost">image gen: ${c.cost}</div>
