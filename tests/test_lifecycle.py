@@ -5,6 +5,7 @@ import time
 from datetime import timedelta, timezone
 
 import pytest
+from httpx import ASGITransport, AsyncClient
 
 from dtu.db import db
 from dtu.lifecycle import advance_lifecycle, lifecycle_loop, sim_now
@@ -143,3 +144,17 @@ async def test_lifecycle_loop_cancellable() -> None:
 
     with pytest.raises(asyncio.CancelledError):
         await task
+
+
+async def test_app_startup_registers_lifecycle_task() -> None:
+    from dtu.main import app
+
+    async with app.router.lifespan_context(app):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/sim/time")
+            assert response.status_code == 200
+            assert getattr(app.state, "lifecycle_task", None) is not None
+            assert not app.state.lifecycle_task.done()
+
+    assert app.state.lifecycle_task.cancelled()

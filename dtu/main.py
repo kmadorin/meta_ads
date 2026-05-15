@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from dtu.db import init_db
 from dtu.errors import register_error_handlers
+from dtu.lifecycle import lifecycle_loop
 
 
 def register_routes(app: FastAPI) -> None:
@@ -40,7 +42,17 @@ def register_routes(app: FastAPI) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    yield
+    app.state.lifecycle_task = asyncio.create_task(lifecycle_loop())
+    try:
+        yield
+    finally:
+        task = getattr(app.state, "lifecycle_task", None)
+        if task is not None:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
 
 
 app = FastAPI(title="DTU", lifespan=lifespan)
