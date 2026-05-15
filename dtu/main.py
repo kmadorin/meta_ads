@@ -9,14 +9,15 @@ from dtu.errors import register_error_handlers
 
 
 def register_routes(app: FastAPI) -> None:
-    from dtu.routes import adcreatives, adsets, ads, campaigns, seed_peek, sim
+    from dtu.routes import adcreatives, adsets, ads, campaigns, decision_log, seed_peek, sim
 
     app.include_router(sim.router)
+    app.include_router(decision_log.router)
+    app.include_router(seed_peek.router)
     app.include_router(campaigns.router)
     app.include_router(adsets.router)
     app.include_router(ads.router)
     app.include_router(adcreatives.router)
-    app.include_router(seed_peek.router)
 
 
 @asynccontextmanager
