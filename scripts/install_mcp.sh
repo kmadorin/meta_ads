@@ -8,6 +8,7 @@ PATCH_FILE="${REPO_ROOT}/meta_ads_mcp.patch"
 MARKER="# --- Creative Roulette DTU swap (Bundle 6) ---"
 TOKEN_MARKER='access_token = os.environ.get("DTU_TOKEN", "dtu-dev")'
 APP_SECRET_MARKER="if app_secret and not DTU_MODE:"
+DECORATOR_MARKER="DTU_MODE: injected DTU_TOKEN into kwargs"
 
 if [ -d "${REPO_ROOT}/.venv/bin" ]; then
   PATH="${REPO_ROOT}/.venv/bin:${PATH}"
@@ -27,7 +28,8 @@ fi
 
 if grep -qF "${MARKER}" "${TARGET}" \
   && grep -qF "${TOKEN_MARKER}" "${TARGET}" \
-  && grep -qF "${APP_SECRET_MARKER}" "${TARGET}"; then
+  && grep -qF "${APP_SECRET_MARKER}" "${TARGET}" \
+  && grep -qF "${DECORATOR_MARKER}" "${TARGET}"; then
   echo "[install_mcp] patch already applied (all DTU artifacts found), skipping"
 else
   echo "[install_mcp] applying patch"
@@ -109,8 +111,21 @@ if "    if app_secret and access_token:" in src:
 else:
     src = src.replace("    if app_secret:", "    if app_secret and not DTU_MODE:")
 
+decorator_anchor = "            # Final validation - if we still don't have a valid token, return authentication required"
+decorator_inject = (
+    "            # DTU mode: inject configured token so agent doesn't need to pass it per-call\n"
+    "            if ('access_token' not in kwargs or not kwargs['access_token']) and os.environ.get(\"META_TARGET\") == \"DTU\":\n"
+    "                kwargs['access_token'] = os.environ.get(\"DTU_TOKEN\", \"dtu-dev\")\n"
+    "                logger.debug(\"DTU_MODE: injected DTU_TOKEN into kwargs\")\n"
+    "\n"
+)
+if "DTU_MODE: injected DTU_TOKEN into kwargs" not in src:
+    assert decorator_anchor in src, "decorator anchor not found in fork api.py"
+    src = src.replace(decorator_anchor, decorator_inject + decorator_anchor, 1)
+
 assert 'access_token = os.environ.get("DTU_TOKEN", "dtu-dev")' in src
 assert "if app_secret and not DTU_MODE:" in src
+assert "DTU_MODE: injected DTU_TOKEN into kwargs" in src
 p.write_text(src)
 print("[install_mcp] anchored rewrite complete")
 PY

@@ -25,3 +25,12 @@
 -    if app_secret:
 +    if app_secret and not DTU_MODE:
          appsecret_proof = hmac.new(
+@@
++            # DTU mode: inject configured token so agent doesn't need to pass it per-call
++            if ('access_token' not in kwargs or not kwargs['access_token']) and os.environ.get("META_TARGET") == "DTU":
++                kwargs['access_token'] = os.environ.get("DTU_TOKEN", "dtu-dev")
++                logger.debug("DTU_MODE: injected DTU_TOKEN into kwargs")
++
+             # Final validation - if we still don't have a valid token, return authentication required
+             if 'access_token' not in kwargs or not kwargs['access_token']:
+                 logger.warning("No access token available, authentication needed")
