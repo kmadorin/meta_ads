@@ -24,6 +24,7 @@ fi
 DTU_PORT="${DTU_PORT:-8000}"
 IMAGE_PROXY_PORT="${IMAGE_PROXY_PORT:-8001}"
 DASHBOARD_PORT="${DASHBOARD_PORT:-8501}"
+SHOPIFY_PORT="${SHOPIFY_PORT:-8002}"
 
 resolve_bin() {
   local name="$1"
@@ -54,6 +55,7 @@ start_background() {
 
   stop_pidfile "$RUN_DIR/dtu.pid"
   stop_pidfile "$RUN_DIR/inference_proxy.pid"
+  stop_pidfile "$RUN_DIR/shopify.pid"
   stop_pidfile "$RUN_DIR/dashboard.pid"
 
   PYTHONPATH="$ROOT" nohup "$uvicorn_bin" dtu.main:app --port "$DTU_PORT" >"$RUN_DIR/dtu.log" 2>&1 &
@@ -61,6 +63,9 @@ start_background() {
 
   PYTHONPATH="$ROOT" nohup "$uvicorn_bin" inference_proxy.main:app --port "$IMAGE_PROXY_PORT" >"$RUN_DIR/inference_proxy.log" 2>&1 &
   echo "$!" >"$RUN_DIR/inference_proxy.pid"
+
+  PYTHONPATH="$ROOT" nohup "$uvicorn_bin" shopify_dtu.main:app --port "$SHOPIFY_PORT" >"$RUN_DIR/shopify.log" 2>&1 &
+  echo "$!" >"$RUN_DIR/shopify.pid"
 
   PYTHONPATH="$ROOT" nohup "$streamlit_bin" run dashboard/app.py --server.port "$DASHBOARD_PORT" --server.headless true >"$RUN_DIR/dashboard.log" 2>&1 &
   echo "$!" >"$RUN_DIR/dashboard.pid"
@@ -77,6 +82,8 @@ start_tmux() {
   "$tmux_cmd" -S "$TMUX_SOCKET" split-window -t "$SESSION:services" -h \
     "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin uvicorn) inference_proxy.main:app --port $IMAGE_PROXY_PORT" || return 1
   "$tmux_cmd" -S "$TMUX_SOCKET" split-window -t "$SESSION:services" -v \
+    "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin uvicorn) shopify_dtu.main:app --port $SHOPIFY_PORT" || return 1
+  "$tmux_cmd" -S "$TMUX_SOCKET" split-window -t "$SESSION:services" -v \
     "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin streamlit) run dashboard/app.py --server.port $DASHBOARD_PORT --server.headless true" || return 1
   "$tmux_cmd" -S "$TMUX_SOCKET" select-layout -t "$SESSION:services" tiled || return 1
   echo "tmux session '$SESSION' launched. Attach with: tmux -S $TMUX_SOCKET attach -t $SESSION"
@@ -91,4 +98,5 @@ fi
 
 echo "DTU         -> http://localhost:$DTU_PORT"
 echo "inference_proxy -> http://localhost:$IMAGE_PROXY_PORT"
+echo "shopify     -> http://localhost:$SHOPIFY_PORT"
 echo "dashboard   -> http://localhost:$DASHBOARD_PORT"
