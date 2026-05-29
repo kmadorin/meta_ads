@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yummi Candles — Hand-poured for unforgettable occasions</title>
+<link rel="stylesheet" href="shared/director.css">
+<style>
+  /* ============================================================
+     Yummi Candles — Dawn-inspired storefront, warm-dark candle brand
+     Palette: warm cream paper, deep espresso ink, ember-gold accent.
+     Type: Georgia/serif display + system sans for UI.
+     ============================================================ */
+  :root {
+    --paper:        #f7f1e7;   /* warm cream page */
+    --paper-2:      #efe6d6;   /* slightly deeper cream */
+    --ink:          #211a12;   /* espresso text */
+    --ink-soft:     #5c5040;   /* muted brown text */
+    --ink-faint:    #8a7c66;   /* faint label brown */
+    --line:         #ddd0bb;   /* hairline border */
+    --line-strong:  #c8b89c;
+    --gold:         #b8852f;   /* ember gold accent */
+    --gold-deep:    #946618;
+    --night:        #211812;   /* dark surface (header/footer/hero) */
+    --night-2:      #2c2017;
+    --night-line:   #3a2c1f;
+    --cream-on-night:#f3ece2;
+    --gold-on-night:#d9a441;
+    --ok:           #2f7d52;
+    --ok-soft:      #e3f0e6;
+
+    --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+    --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+
+    --radius:   10px;
+    --radius-sm: 6px;
+    --shadow-soft: 0 1px 2px rgba(33,24,18,.04), 0 8px 24px rgba(33,24,18,.06);
+    --shadow-pop:  0 10px 40px rgba(33,24,18,.18);
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *,*::before,*::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.55;
+    padding-bottom: 78px; /* clearance for fixed Director bar */
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  ::selection { background: var(--gold); color: #fff; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--space-5); }
+
+  /* ── Announcement bar ── */
+  .announce {
+    background: var(--night);
+    color: var(--cream-on-night);
+    font-size: 12.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 9px var(--space-4);
+  }
+  .announce b { color: var(--gold-on-night); font-weight: 600; }
+
+  /* ── Header ── */
+  header.site {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(247,241,231,.92);
+    backdrop-filter: saturate(140%) blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 76px;
+  }
+  .nav-left { display: flex; gap: var(--space-5); }
+  .nav-left a {
+    font-size: 13px; letter-spacing: .06em; color: var(--ink-soft);
+    text-transform: uppercase; position: relative; padding: 4px 0;
+  }
+  .nav-left a:hover { color: var(--ink); }
+  .nav-left a::after {
+    content:""; position:absolute; left:0; bottom:-2px; height:1px; width:0;
+    background: var(--gold); transition: width .25s ease;
+  }
+  .nav-left a:hover::after { width:100%; }
+
+  .logo {
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 25px;
+    letter-spacing: .02em;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .logo .flame { color: var(--gold); }
+  .logo small {
+    display:block; font-family: var(--sans); font-size: 9.5px; letter-spacing: .42em;
+    text-transform: uppercase; color: var(--ink-faint); margin-top: 1px; font-weight: 600;
+  }
+
+  .nav-right { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-4); }
+  .icon-btn {
+    background: none; border: none; color: var(--ink-soft); padding: 6px;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+  }
+  .icon-btn:hover { color: var(--ink); }
+  .cart-btn { position: relative; }
+  .cart-count {
+    position: absolute; top: -4px; right: -8px;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    background: var(--gold); color: #fff;
+    font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+    border-radius: 999px;
+    transform: scale(0); transition: transform .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  .cart-count.show { transform: scale(1); }
+  .cart-count.bump { animation: bump .35s ease; }
+  @keyframes bump { 0%{transform:scale(1)} 40%{transform:scale(1.45)} 100%{transform:scale(1)} }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(20,14,9,.30), rgba(20,14,9,.62)),
+      url("assets/products/p-02.jpg") center 38% / cover no-repeat,
+      var(--night);
+    color: var(--cream-on-night);
+    min-height: 520px;
+    display: flex; align-items: center;
+  }
+  .hero-inner { max-width: 600px; padding: var(--space-8) 0; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .34em; text-transform: uppercase;
+    color: var(--gold-on-night); font-weight: 600; margin: 0 0 var(--space-4);
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(38px, 5.2vw, 62px);
+    line-height: 1.04;
+    margin: 0 0 var(--space-4);
+    text-wrap: balance;
+  }
+  .hero p {
+    font-size: 17px; color: #e6dac9; max-width: 460px; margin: 0 0 var(--space-6);
+    text-wrap: pretty;
+  }
+  .hero-cta { display: inline-flex; gap: var(--space-3); flex-wrap: wrap; }
+
+  .btn {
+    font-size: 14px; letter-spacing: .04em; font-weight: 600;
+    padding: 13px 26px; border-radius: var(--radius-sm);
+    border: 1px solid transparent; transition: all .18s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .btn-primary:hover { background: var(--gold-deep); border-color: var(--gold-deep); }
+  .btn-ghost { background: transparent; color: var(--cream-on-night); border-color: rgba(243,236,226,.5); }
+  .btn-ghost:hover { border-color: var(--cream-on-night); background: rgba(243,236,226,.08); }
+  .btn-outline { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+  .btn-outline:hover { border-color: var(--ink); background: var(--paper-2); }
+  .btn-block { width: 100%; }
+  .btn-lg { padding: 15px 28px; font-size: 15px; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+  /* ── Section header ── */
+  .section { padding: var(--space-8) 0; }
+  .section-head { text-align: center; margin-bottom: var(--space-7); }
+  .section-head .eyebrow { color: var(--gold); }
+  .section-head h2 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(28px, 3.4vw, 40px); margin: 0 0 var(--space-2);
+  }
+  .section-head p { color: var(--ink-soft); margin: 0; }
+
+  /* ── Product grid ── */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
+  .card {
+    background: #fffdf9;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-pop); border-color: var(--line-strong); }
+  .card-media { position: relative; aspect-ratio: 4/5; overflow: hidden; background: var(--paper-2); }
+  .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .card:hover .card-media img { transform: scale(1.05); }
+  .card-tag {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(33,24,18,.82); color: var(--gold-on-night);
+    font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .card-body { padding: var(--space-4); display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .card-cat { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+  .card-title { font-family: var(--serif); font-size: 18px; line-height: 1.25; margin: 2px 0; }
+  .card-foot { margin-top: auto; padding-top: var(--space-3); display: flex; align-items: center; justify-content: space-between; }
+  .price { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .price .cur { font-size: 11.5px; color: var(--ink-faint); font-weight: 600; letter-spacing: .04em; margin-left: 3px; }
+  .card-add {
+    font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--gold-deep); background: none; border: none; padding: 4px;
+  }
+  .card-add:hover { color: var(--ink); }
+
+  /* ── Trust strip ── */
+  .trust-strip { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .trust-strip .wrap { display: grid; grid-template-columns: repeat(4,1fr); gap: var(--space-5); padding: var(--space-6) var(--space-5); }
+  .trust-item { text-align: center; }
+  .trust-item .ic { color: var(--gold); margin-bottom: 6px; }
+  .trust-item b { display:block; font-size: 13.5px; }
+  .trust-item span { font-size: 12.5px; color: var(--ink-soft); }
+
+  /* ── Footer ── */
+  footer.site { background: var(--night); color: #d9cdbb; margin-top: var(--space-8); }
+  footer.site .wrap { padding: var(--space-8) var(--space-5) var(--space-7); }
+  .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--space-6); }
+  footer .logo { text-align: left; color: var(--cream-on-night); }
+  footer .logo small { color: #b09a7c; }
+  footer h4 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-on-night); margin: 0 0 var(--space-3); }
+  footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  footer ul a { font-size: 13.5px; color: #cdbfa9; }
+  footer ul a:hover { color: #fff; }
+  .foot-blurb { font-size: 13.5px; color: #b6a98f; max-width: 260px; margin: var(--space-3) 0 0; }
+  .foot-bottom { border-top: 1px solid var(--night-line); margin-top: var(--space-7); padding-top: var(--space-4); display: flex; justify-content: space-between; font-size: 12px; color: #9a8c72; flex-wrap: wrap; gap: 8px; }
+  .pay-pill { display:inline-flex; align-items:center; gap:6px; background: var(--night-2); border:1px solid var(--night-line); padding: 4px 10px; border-radius: 999px; font-size: 11.5px; color: var(--gold-on-night); font-weight:600; }
+
+  /* ============================================================
+     Routed views (PDP, Checkout) — toggled via .is-active
+     ============================================================ */
+  .view { display: none; }
+  .view.is-active { display: block; }
+  body.no-scroll { overflow: hidden; }
+
+  .breadcrumb { font-size: 12.5px; color: var(--ink-faint); padding: var(--space-5) 0 0; letter-spacing: .03em; }
+  .breadcrumb a:hover { color: var(--ink); }
+  .breadcrumb b { color: var(--ink-soft); }
+
+  /* ── PDP ── */
+  .pdp { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--space-8); padding: var(--space-6) 0 var(--space-8); align-items: start; }
+  .pdp-gallery { display: grid; gap: var(--space-3); position: sticky; top: 96px; }
+  .pdp-main { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--paper-2); aspect-ratio: 4/5; }
+  .pdp-main img { width: 100%; height: 100%; object-fit: cover; }
+  .pdp-thumbs { display: flex; gap: var(--space-2); }
+  .pdp-thumb { width: 72px; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--paper-2); padding: 0; }
+  .pdp-thumb img { width:100%; height:100%; object-fit: cover; }
+  .pdp-thumb[aria-current="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+
+  .pdp-info { padding-top: var(--space-2); }
+  .pdp-cat { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+  .pdp-info h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(28px,3.4vw,40px); line-height: 1.1; margin: 6px 0 var(--space-3); text-wrap: balance; }
+  .pdp-price { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: var(--space-2); }
+  .pdp-price .cur { font-size: 14px; color: var(--ink-faint); font-weight: 600; margin-left: 5px; }
+  .stars { color: var(--gold); font-size: 14px; letter-spacing: 1px; }
+  .stars span { color: var(--ink-faint); font-size: 12.5px; letter-spacing: 0; margin-left: 6px; }
+  .pdp-desc-short { color: var(--ink-soft); margin: var(--space-4) 0 var(--space-5); font-size: 15px; text-wrap: pretty; }
+
+  .field-label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin-bottom: 8px; }
+  .variant-row { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); flex-wrap: wrap; }
+  .variant-chip {
+    border: 1px solid var(--line-strong); background: #fffdf9; color: var(--ink-soft);
+    padding: 9px 16px; border-radius: var(--radius-sm); font-size: 13.5px; transition: all .15s;
+  }
+  .variant-chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--paper-2); font-weight: 600; }
+  .variant-chip:hover { border-color: var(--ink); }
+
+  .qty-buy { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; background: #fffdf9; }
+  .stepper button { width: 42px; height: 48px; border: none; background: none; font-size: 19px; color: var(--ink-soft); }
+  .stepper button:hover { background: var(--paper-2); color: var(--ink); }
+  .stepper input { width: 44px; height: 48px; text-align: center; border: none; background: none; font-size: 15px; font-weight: 600; color: var(--ink); -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .pdp-buy-now { margin-bottom: var(--space-5); }
+  .pdp-trust { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); background: var(--ok-soft); border: 1px solid #cfe3d4; border-radius: var(--radius); color: #2c5e41; font-size: 13.5px; margin-bottom: var(--space-5); }
+  .pdp-trust b { color: #224d34; }
+
+  /* Collapsible */
+  .accordion { border-top: 1px solid var(--line); }
+  .accordion details { border-bottom: 1px solid var(--line); }
+  .accordion summary {
+    list-style: none; cursor: pointer; padding: var(--space-4) 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600; font-size: 14.5px;
+  }
+  .accordion summary::-webkit-details-marker { display: none; }
+  .accordion summary .chev { transition: transform .2s; color: var(--ink-faint); }
+  .accordion details[open] summary .chev { transform: rotate(45deg); }
+  .accordion .acc-body { padding: 0 0 var(--space-4); color: var(--ink-soft); font-size: 14px; text-wrap: pretty; }
+
+  /* ── Cart drawer ── */
+  .drawer-overlay {
+    position: fixed; inset: 0; background: rgba(20,14,9,.42);
+    opacity: 0; visibility: hidden; transition: opacity .28s ease; z-index: 80;
+  }
+  .drawer-overlay.open { opacity: 1; visibility: visible; }
+  .drawer {
+    position: fixed; top: 0; right: 0; height: 100%; width: 400px; max-width: 92vw;
+    background: var(--paper); z-index: 81;
+    transform: translateX(100%); transition: transform .32s cubic-bezier(.22,.61,.36,1);
+    display: flex; flex-direction: column; box-shadow: var(--shadow-pop);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-5); border-bottom: 1px solid var(--line); }
+  .drawer-head h3 { font-family: var(--serif); font-size: 21px; margin: 0; }
+  .drawer-close { background: none; border: none; font-size: 22px; line-height: 1; color: var(--ink-soft); padding: 4px 8px; }
+  .drawer-close:hover { color: var(--ink); }
+  .drawer-items { flex: 1; overflow-y: auto; padding: var(--space-4) var(--space-5); }
+  .drawer-empty { text-align: center; color: var(--ink-faint); padding: var(--space-8) var(--space-4); }
+  .drawer-empty .ic { color: var(--line-strong); margin-bottom: var(--space-3); }
+  .line-item { display: grid; grid-template-columns: 64px 1fr auto; gap: var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); align-items: start; }
+  .line-item img { width: 64px; height: 80px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+  .li-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .li-meta { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
+  .li-qty { font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; }
+  .li-qty button { border: 1px solid var(--line-strong); background: #fffdf9; width: 24px; height: 24px; border-radius: 5px; color: var(--ink-soft); font-size: 14px; line-height: 1; vertical-align: middle; }
+  .li-qty button:hover { border-color: var(--ink); color: var(--ink); }
+  .li-qty .n { display: inline-block; min-width: 22px; text-align: center; font-weight: 600; color: var(--ink); }
+  .li-price { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .li-remove { display:block; margin-top: 8px; background:none; border:none; color: var(--ink-faint); font-size: 11.5px; text-decoration: underline; padding: 0; text-align: right; width:100%; }
+  .li-remove:hover { color: var(--gold-deep); }
+  .drawer-foot { border-top: 1px solid var(--line); padding: var(--space-5); background: var(--paper-2); }
+  .subtotal-row { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
+  .subtotal-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .drawer-note { font-size: 12px; color: var(--ink-faint); margin: 0 0 var(--space-4); }
+
+  /* ── Checkout ── */
+  .checkout-top { background: var(--night); color: var(--cream-on-night); }
+  .checkout-top .wrap { padding: var(--space-5) var(--space-5); display: flex; align-items: center; justify-content: space-between; }
+  .checkout-top .logo { color: var(--cream-on-night); font-size: 21px; }
+  .checkout-secure { font-size: 12px; color: #b09a7c; display: inline-flex; gap: 6px; align-items: center; }
+  .checkout-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-8); padding: var(--space-7) 0 var(--space-8); align-items: start; }
+  .co-block { margin-bottom: var(--space-6); }
+  .co-block h3 { font-family: var(--serif); font-size: 20px; margin: 0 0 var(--space-4); display:flex; align-items:center; gap: var(--space-3); }
+  .co-step { width: 24px; height: 24px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-family: var(--sans); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .form-grid .full { grid-column: 1 / -1; }
+  .inp {
+    width: 100%; padding: 12px 14px; font-size: 14px; font-family: inherit; color: var(--ink);
+    background: #fffdf9; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  }
+  .inp::placeholder { color: var(--ink-faint); }
+  .inp:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,133,47,.15); }
+
+  /* Payment / Solana */
+  .pay-card { border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fffdf9; overflow: hidden; }
+  .pay-head { padding: var(--space-4); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: var(--space-3); background: var(--paper-2); }
+  .sol-mark { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #2c2017, #211812); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .pay-head b { font-size: 15px; }
+  .pay-head .sub { font-size: 12px; color: var(--ink-faint); }
+  .pay-body { padding: var(--space-5); }
+  .pay-options { display: grid; gap: var(--space-4); }
+  .pay-opt { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); }
+  .pay-opt .opt-label { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: var(--space-3); display:flex; align-items:center; gap:8px; }
+  .pay-divider { text-align: center; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); position: relative; }
+  .pay-divider::before, .pay-divider::after { content:""; position:absolute; top:50%; width: calc(50% - 24px); height:1px; background: var(--line); }
+  .pay-divider::before { left:0; } .pay-divider::after { right:0; }
+
+  .solflare-btn { width:100%; background: linear-gradient(135deg, #ffb347, #ff7a18); color:#241400; border:none; }
+  .solflare-btn:hover { filter: brightness(1.04); }
+  .qr-pay { display: flex; gap: var(--space-4); align-items: center; }
+  .qr-frame { width: 116px; height: 116px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px; background: #fff; }
+  .qr-frame img { width: 100%; height: 100%; }
+  .qr-cap b { font-size: 14px; display:block; }
+  .qr-cap span { font-size: 12.5px; color: var(--ink-soft); }
+  .qr-pay-btn { margin-top: var(--space-3); font-size: 12.5px; }
+
+  /* Order summary (sticky) */
+  .summary { position: sticky; top: 96px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2); padding: var(--space-5); box-shadow: var(--shadow-soft); }
+  .summary h3 { font-family: var(--serif); font-size: 18px; margin: 0 0 var(--space-4); }
+  .sum-item { display: grid; grid-template-columns: 52px 1fr auto; gap: var(--space-3); padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); align-items: center; }
+  .sum-item img { width: 52px; height: 64px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+  .sum-thumb { position: relative; }
+  .sum-thumb .qbadge { position:absolute; top:-7px; right:-7px; background: var(--ink-soft); color: var(--paper); font-size:11px; font-weight:700; width:20px; height:20px; border-radius:999px; display:flex; align-items:center; justify-content:center; }
+  .sum-name { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+  .sum-meta { font-size: 11.5px; color: var(--ink-faint); }
+  .sum-price { font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .sum-line { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-soft); margin-bottom: 6px; }
+  .sum-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); margin-top: var(--space-3); padding-top: var(--space-3); }
+  .sum-total .lbl { font-size: 15px; font-weight: 600; }
+  .sum-total .amt { font-family: var(--serif); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sum-total .amt .cur { font-size: 12px; color: var(--ink-faint); font-family: var(--sans); margin-left: 4px; }
+
+  /* Solflare modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,10,6,.6); display: none; align-items: center; justify-content: center; z-index: 120; padding: var(--space-4); }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    width: 360px; max-width: 100%; background: #1a1410; color: #efe6d8; border-radius: 16px;
+    border: 1px solid #3a2c1f; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    animation: pop .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-head { padding: var(--space-5); display: flex; align-items: center; gap: var(--space-3); border-bottom: 1px solid #2c2017; background: linear-gradient(135deg, rgba(255,122,24,.12), transparent); }
+  .modal-head .sf-logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #ffb347, #ff7a18); display:flex; align-items:center; justify-content:center; }
+  .modal-head b { font-size: 16px; }
+  .modal-head span { font-size: 12px; color: #b09a7c; display:block; }
+  .modal-body { padding: var(--space-5); }
+  .wallet-row { display: flex; justify-content: space-between; align-items: center; background: #221a13; border: 1px solid #322519; border-radius: 10px; padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
+  .wallet-row .addr { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+  .wallet-row .bal { font-size: 12px; color: #b09a7c; }
+  .pay-amount { text-align: center; margin: var(--space-5) 0; }
+  .pay-amount .a { font-family: var(--serif); font-size: 34px; font-weight: 600; }
+  .pay-amount .a .cur { font-size: 14px; color: #b09a7c; font-family: var(--sans); }
+  .pay-amount .to { font-size: 12px; color: #9a8c72; }
+  .modal-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding: 0 var(--space-5) var(--space-5); }
+  .modal-btn { padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 600; border: 1px solid transparent; }
+  .modal-cancel { background: transparent; color: #c9bba6; border-color: #3a2c1f; }
+  .modal-cancel:hover { background: #221a13; }
+  .modal-approve { background: linear-gradient(135deg, #ffb347, #ff7a18); color: #241400; }
+  .modal-approve:hover { filter: brightness(1.05); }
+  .signing { display:none; text-align:center; padding: var(--space-5); }
+  .signing.show { display:block; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #3a2c1f; border-top-color: #ff9a3c; margin: 0 auto var(--space-3); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .signing p { font-size: 13.5px; color: #c9bba6; margin: 0; }
+
+  /* Checkout success */
+  .success { display: none; }
+  .success.show { display: block; }
+  .success-card { max-width: 560px; margin: var(--space-8) auto; text-align: center; padding: var(--space-8) var(--space-6); }
+  .success-check { width: 76px; height: 76px; border-radius: 999px; background: var(--ok-soft); border: 2px solid #9cccac; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-5); animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
+  .success h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 var(--space-2); }
+  .success .sub { color: var(--ink-soft); margin: 0 0 var(--space-5); }
+  .receipt { text-align: left; border: 1px solid var(--line); border-radius: var(--radius); background: #fffdf9; padding: var(--space-5); margin-bottom: var(--space-5); }
+  .receipt .r-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .receipt .r-row:last-child { border-bottom: none; }
+  .receipt .r-row .k { color: var(--ink-faint); }
+  .receipt .r-row .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .receipt .r-row .v.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 500; }
+  .receipt .r-row .v.ok { color: var(--ok); display:inline-flex; align-items:center; gap:6px; }
+  .tx-link { font-size: 12px; color: var(--gold-deep); text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2,1fr); }
+    .pdp { grid-template-columns: 1fr; gap: var(--space-6); }
+    .pdp-gallery, .summary { position: static; }
+    .checkout-grid { grid-template-columns: 1fr; gap: var(--space-6); }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+    .trust-strip .wrap { grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+    .nav-left { display: none; }
+    .header-row { grid-template-columns: auto 1fr auto; }
+    .logo { text-align: left; }
+  }
+  @media (max-width: 540px) {
+    .grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== HOME VIEW ===================== -->
+<div id="view-home" class="view is-active">
+
+  <div class="announce">Free US shipping over <b>$50</b> · Hand-poured in small batches · Pay with <b>USDC</b></div>
+
+  <header class="site">
+    <div class="wrap header-row" id="home-header">
+      <nav class="nav-left" aria-label="Primary">
+        <a href="#" data-jump="grid">Candles</a>
+        <a href="#" data-jump="grid">Lanterns</a>
+        <a href="#" data-jump="grid">Occasions</a>
+      </nav>
+      <a href="#" class="logo" data-home aria-label="Yummi Candles home">
+        Yummi <span class="flame">Candles</span>
+        <small>Hand-poured</small>
+      </a>
+      <div class="nav-right">
+        <button class="icon-btn" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn cart-btn" id="cart-toggle" aria-label="Open cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-inner">
+        <p class="eyebrow">The 2026 Wedding &amp; Event Collection</p>
+        <h1>Light that turns a room into an occasion.</h1>
+        <p>Dripless tapers, slim pillars, and gilded lanterns — hand-poured for planners who sweat the details. Soft, photogenic, unforgettable.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" data-open-sku="TAPER-CANDLE">Shop the Tapers</button>
+          <button class="btn btn-ghost btn-lg" data-jump="grid">Browse all candles</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="grid-section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Best sellers</p>
+        <h2>Made for the table everyone remembers</h2>
+        <p>Four staples our planners reorder by the case.</p>
+      </div>
+      <div class="grid" id="product-grid"><!-- rendered from window.CATALOG --></div>
+    </div>
+  </section>
+
+  <section class="trust-strip">
+    <div class="wrap">
+      <div class="trust-item">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 6v6c0 5 3.4 7.6 8 9 4.6-1.4 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <b>On-chain checkout</b><span>USDC payments, settled instantly</span>
+      </div>
+      <div class="trust-item">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h18v10H3z"/><path d="M3 11h18"/></svg></div>
+        <b>Free US shipping $50+</b><span>Carbon-neutral, 2–4 days</span>
+      </div>
+      <div class="trust-item">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v6"/><path d="M12 8c-3 0-5 2-5 5a5 5 0 0 0 10 0c0-3-2-5-5-5Z"/></svg></div>
+        <b>Clean, slow burn</b><span>Soy-coconut wax, cotton wick</span>
+      </div>
+      <div class="trust-item">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3Z"/></svg></div>
+        <b>Loved by planners</b><span>4.9 / 5 across 2,100 reviews</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <span class="logo">Yummi <span class="flame">Candles</span><small>Hand-poured</small></span>
+          <p class="foot-blurb">Small-batch candles &amp; lanterns for weddings, galas, and the dinner you'll talk about for years.</p>
+        </div>
+        <div><h4>Shop</h4><ul><li><a href="#" data-jump="grid">Taper Candles</a></li><li><a href="#" data-jump="grid">Slim Pillars</a></li><li><a href="#" data-jump="grid">Lanterns</a></li><li><a href="#" data-jump="grid">Gift Sets</a></li></ul></div>
+        <div><h4>Help</h4><ul><li><a href="#">Shipping</a></li><li><a href="#">Returns</a></li><li><a href="#">Burn guide</a></li><li><a href="#">Contact</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="#">Our story</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Wholesale</a></li><li><a href="#">Journal</a></li></ul></div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Yummi Candles · yummicandles.com</span>
+        <span class="pay-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16h12l2-3H7l-2 3Zm0-8 2 3h12l-2-3H5Zm0 8v0Z"/></svg>
+          Powered by Solana Pay · USDC
+        </span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================== PDP VIEW ===================== -->
+<div id="view-pdp" class="view">
+  <!-- header reused -->
+  <div class="announce">Free US shipping over <b>$50</b> · Hand-poured in small batches · Pay with <b>USDC</b></div>
+  <header class="site">
+    <div class="wrap header-row">
+      <nav class="nav-left" aria-label="Primary">
+        <a href="#" data-home>Home</a>
+        <a href="#" data-home>Candles</a>
+        <a href="#" data-home>Lanterns</a>
+      </nav>
+      <a href="#" class="logo" data-home aria-label="Yummi Candles home">Yummi <span class="flame">Candles</span><small>Hand-poured</small></a>
+      <div class="nav-right">
+        <button class="icon-btn cart-btn pdp-cart-toggle" aria-label="Open cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count cart-count-mirror">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav class="breadcrumb"><a href="#" data-home>Home</a> / <a href="#" data-home>Candles</a> / <b id="pdp-crumb">Product</b></nav>
+    <div class="pdp">
+      <div class="pdp-gallery">
+        <div class="pdp-main"><img id="pdp-img" src="" alt=""></div>
+        <div class="pdp-thumbs" id="pdp-thumbs"></div>
+      </div>
+      <div class="pdp-info">
+        <div class="pdp-cat" id="pdp-cat"></div>
+        <h1 id="pdp-title"></h1>
+        <div class="stars">★★★★★ <span id="pdp-reviews">4.9 (412 reviews)</span></div>
+        <div class="pdp-price" id="pdp-price"></div>
+        <p class="pdp-desc-short" id="pdp-short"></p>
+
+        <div class="field-label">Scent</div>
+        <div class="variant-row" id="pdp-variants">
+          <button class="variant-chip" aria-pressed="true">Unscented</button>
+          <button class="variant-chip" aria-pressed="false">Warm Vanilla</button>
+          <button class="variant-chip" aria-pressed="false">Fig &amp; Cedar</button>
+        </div>
+
+        <div class="field-label">Quantity</div>
+        <div class="qty-buy">
+          <div class="stepper">
+            <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+            <input type="number" id="qty-input" value="1" min="1" max="99" aria-label="Quantity">
+            <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+          </div>
+          <button class="btn btn-outline btn-lg btn-block" id="pdp-add">Add to cart</button>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block pdp-buy-now" id="pdp-buynow">Buy it now</button>
+
+        <div class="pdp-trust">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 6v6c0 5 3.4 7.6 8 9 4.6-1.4 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div><b>Secure on-chain checkout.</b> Pay in USDC via Solana — no card, no middleman, settled in seconds.</div>
+        </div>
+
+        <div class="accordion">
+          <details open>
+            <summary>Description <span class="chev">＋</span></summary>
+            <div class="acc-body" id="pdp-desc-full"></div>
+          </details>
+          <details>
+            <summary>Burn &amp; care <span class="chev">＋</span></summary>
+            <div class="acc-body">Trim the wick to ¼" before each burn. First burn 2–3 hours to set a full melt pool. Soy-coconut wax, lead-free cotton wick. Never leave a burning candle unattended.</div>
+          </details>
+          <details>
+            <summary>Shipping &amp; returns <span class="chev">＋</span></summary>
+            <div class="acc-body">Free US shipping on orders over $50. Ships in 2–4 business days, carbon-neutral. 30-day returns on unburned candles.</div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CHECKOUT VIEW ===================== -->
+<div id="view-checkout" class="view">
+  <div class="checkout-top">
+    <div class="wrap">
+      <a href="#" class="logo" data-home>Yummi <span class="flame">Candles</span></a>
+      <span class="checkout-secure">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Secure checkout
+      </span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Active checkout form -->
+    <div id="checkout-form" class="checkout-grid">
+      <div>
+        <div class="co-block">
+          <h3><span class="co-step">1</span> Contact</h3>
+          <div class="form-grid">
+            <input class="inp full" type="email" placeholder="Email address" value="planner@studioevergreen.co" autocomplete="off">
+          </div>
+        </div>
+        <div class="co-block">
+          <h3><span class="co-step">2</span> Shipping address</h3>
+          <div class="form-grid">
+            <input class="inp" type="text" placeholder="First name" value="Maya">
+            <input class="inp" type="text" placeholder="Last name" value="Okafor">
+            <input class="inp full" type="text" placeholder="Address" value="418 Linden Ave, Studio 3">
+            <input class="inp" type="text" placeholder="City" value="Asheville">
+            <input class="inp" type="text" placeholder="State" value="NC">
+            <input class="inp" type="text" placeholder="ZIP code" value="28801">
+            <input class="inp full" type="text" placeholder="Country" value="United States">
+          </div>
+        </div>
+        <div class="co-block">
+          <h3><span class="co-step">3</span> Payment</h3>
+          <div class="pay-card">
+            <div class="pay-head">
+              <span class="sol-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#d9a441"><path d="M5 16h12l2-3H7l-2 3Zm0-8 2 3h12l-2-3H5Z"/></svg>
+              </span>
+              <div>
+                <b>Pay with USDC (Solana)</b>
+                <span class="sub">Connect a wallet or scan to pay — no card required</span>
+              </div>
+            </div>
+            <div class="pay-body">
+              <div class="pay-options">
+                <div class="pay-opt">
+                  <div class="opt-label"><span>①</span> Connect a wallet</div>
+                  <button class="btn btn-lg btn-block solflare-btn" id="connect-solflare">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#241400"><path d="M4 7a3 3 0 0 1 3-3h10a2 2 0 0 1 2 2H7a1 1 0 0 0 0 2h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a3 3 0 0 1-3-3V7Zm12 6a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 16 13Z"/></svg>
+                    Connect Solflare
+                  </button>
+                </div>
+                <div class="pay-divider">or</div>
+                <div class="pay-opt">
+                  <div class="opt-label"><span>②</span> Solana Pay</div>
+                  <div class="qr-pay">
+                    <div class="qr-frame"><img src="assets/qr.svg" alt="Solana Pay QR code"></div>
+                    <div class="qr-cap">
+                      <b>Scan to pay</b>
+                      <span>Open any Solana wallet and scan to send <span id="qr-amount">$3.00</span> USDC.</span>
+                      <button class="btn btn-outline qr-pay-btn" id="qr-paid">I've scanned &amp; paid</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky order summary -->
+      <aside>
+        <div class="summary">
+          <h3>Order summary</h3>
+          <div id="summary-items"></div>
+          <div class="sum-line"><span>Subtotal</span><span id="sum-subtotal">$0.00</span></div>
+          <div class="sum-line"><span>Shipping</span><span id="sum-shipping">Free</span></div>
+          <div class="sum-line"><span>Network fee</span><span>~$0.00</span></div>
+          <div class="sum-total">
+            <span class="lbl">Total</span>
+            <span class="amt" id="sum-total">$0.00 <span class="cur">USDC</span></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Success state -->
+    <div id="checkout-success" class="success">
+      <div class="success-card">
+        <div class="success-check">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2f7d52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+        </div>
+        <h2>Payment confirmed</h2>
+        <p class="sub">Thank you, Maya — your Yummi Candles order is on its way.</p>
+        <div class="receipt">
+          <div class="r-row"><span class="k">Order</span><span class="v" id="suc-order">#1042</span></div>
+          <div class="r-row"><span class="k">Status</span><span class="v ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 13 4 4L19 7"/></svg> Paid · on-chain</span></div>
+          <div class="r-row"><span class="k">Paid with</span><span class="v">USDC · Solana</span></div>
+          <div class="r-row"><span class="k">Amount</span><span class="v" id="suc-amount">$3.00 USDC</span></div>
+          <div class="r-row"><span class="k">Transaction</span><span class="v mono" id="suc-tx">4QbuyTaper…7kP</span></div>
+        </div>
+        <a class="tx-link" id="suc-explorer" href="#" onclick="return false;">View on Solana Explorer ↗</a>
+        <div style="margin-top:24px"><button class="btn btn-outline btn-lg" data-home>Continue shopping</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CART DRAWER (shared) ===================== -->
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<aside class="drawer" id="cart-drawer" aria-label="Shopping cart">
+  <div class="drawer-head">
+    <h3>Your cart</h3>
+    <button class="drawer-close" id="drawer-close" aria-label="Close cart">✕</button>
+  </div>
+  <div class="drawer-items" id="drawer-items"></div>
+  <div class="drawer-foot" id="drawer-foot">
+    <div class="subtotal-row"><span>Subtotal</span><b id="drawer-subtotal">$0.00 USDC</b></div>
+    <p class="drawer-note">Shipping &amp; network fees calculated at checkout.</p>
+    <button class="btn btn-primary btn-lg btn-block" id="drawer-checkout">Checkout</button>
+  </div>
+</aside>
+
+<!-- ===================== SOLFLARE MODAL ===================== -->
+<div class="modal-overlay" id="solflare-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Solflare wallet">
+    <div class="modal-head">
+      <span class="sf-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="#241400"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 3.2 5.5 3.1L12 11.4 6.5 8.3 12 5.2Z"/></svg></span>
+      <div><b>Solflare</b><span>Connect to yummicandles.com</span></div>
+    </div>
+    <div id="sf-prompt">
+      <div class="modal-body">
+        <div class="wallet-row">
+          <span class="addr">7xKp…Q4m9</span>
+          <span class="bal">142.50 USDC</span>
+        </div>
+        <div class="pay-amount">
+          <div class="a" id="sf-amount">$3.00 <span class="cur">USDC</span></div>
+          <div class="to">to Yummi Candles · yummicandles.com</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="modal-btn modal-cancel" id="sf-cancel">Cancel</button>
+        <button class="modal-btn modal-approve" id="sf-approve">Approve</button>
+      </div>
+    </div>
+    <div class="signing" id="sf-signing">
+      <div class="spinner"></div>
+      <p>Signing transaction…</p>
+    </div>
+  </div>
+</div>
+
+<script src="shared/timeline.js"></script>
+<script src="shared/director.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var SIM = window.SIM || { currency: "USDC", store: "Yummi Candles" };
+  var CATALOG = window.CATALOG || [];
+  var CUR = SIM.currency || "USDC";
+  var STAGE_SKU = "TAPER-CANDLE";
+
+  // ---- state ----
+  var cart = [];                 // {sku, qty}
+  var currentSku = STAGE_SKU;    // PDP focus
+  var checkoutDone = false;      // success reached (manual or auto)
+  var autoAdvanced = false;      // success was driven by Director (revertible on scrub-back)
+  var orderSeenVisible = false;  // Director: ts >= 64 reached
+
+  // ---- helpers ----
+  function $(id) { return document.getElementById(id); }
+  function find(sku) { for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].sku === sku) return CATALOG[i]; return CATALOG[0]; }
+  function money(n) { return "$" + Number(n).toFixed(2); }
+  function moneyCur(n) { return "$" + Number(n).toFixed(2) + " " + CUR; }
+  function cartCount() { var n = 0; for (var i = 0; i < cart.length; i++) n += cart[i].qty; return n; }
+  function subtotal() { var s = 0; for (var i = 0; i < cart.length; i++) s += find(cart[i].sku).price_usdc * cart[i].qty; return s; }
+
+  // ---- view routing ----
+  function show(view) {
+    var views = ["home", "pdp", "checkout"];
+    for (var i = 0; i < views.length; i++) {
+      var el = $("view-" + views[i]);
+      if (el) el.classList.toggle("is-active", views[i] === view);
+    }
+    window.scrollTo(0, 0);
+  }
+  function goHome() { closeCart(); show("home"); }
+
+  // ---- product grid ----
+  function renderGrid() {
+    var grid = $("product-grid");
+    if (!grid) return;
+    var html = "";
+    for (var i = 0; i < CATALOG.length; i++) {
+      var p = CATALOG[i];
+      var stage = p.sku === STAGE_SKU ? '<span class="card-tag">Live demo</span>' : "";
+      html +=
+        '<article class="card" data-sku="' + p.sku + '">' +
+          '<div class="card-media">' + stage +
+            '<img src="' + p.image + '" alt="' + p.title + '" loading="lazy">' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-cat">' + p.category + '</div>' +
+            '<div class="card-title">' + p.title + '</div>' +
+            '<div class="card-foot">' +
+              '<div class="price">' + money(p.price_usdc) + '<span class="cur">' + CUR + '</span></div>' +
+              '<button class="card-add" data-quickadd="' + p.sku + '">Add +</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+    grid.innerHTML = html;
+  }
+
+  // ---- PDP ----
+  function openPDP(sku) {
+    currentSku = sku;
+    var p = find(sku);
+    $("pdp-img").src = p.image;
+    $("pdp-img").alt = p.title;
+    $("pdp-crumb").textContent = p.title;
+    $("pdp-cat").textContent = p.category;
+    $("pdp-title").textContent = p.title;
+    $("pdp-price").innerHTML = money(p.price_usdc) + '<span class="cur">' + CUR + '</span>';
+    $("pdp-short").textContent = p.description;
+    $("pdp-desc-full").textContent = p.description;
+    $("qty-input").value = 1;
+    // thumbs: main + the other catalog images as a faux gallery
+    var thumbs = '<button class="pdp-thumb" aria-current="true"><img src="' + p.image + '" alt=""></button>';
+    var added = 0;
+    for (var i = 0; i < CATALOG.length && added < 2; i++) {
+      if (CATALOG[i].sku !== sku) { thumbs += '<button class="pdp-thumb" aria-current="false"><img src="' + CATALOG[i].image + '" alt=""></button>'; added++; }
+    }
+    $("pdp-thumbs").innerHTML = thumbs;
+    closeCart();
+    show("pdp");
+  }
+
+  function pdpQty() { var n = parseInt($("qty-input").value, 10); return (isNaN(n) || n < 1) ? 1 : n; }
+
+  // ---- cart ops ----
+  function addToCart(sku, qty) {
+    qty = qty || 1;
+    for (var i = 0; i < cart.length; i++) {
+      if (cart[i].sku === sku) { cart[i].qty += qty; renderAll(); return; }
+    }
+    cart.push({ sku: sku, qty: qty });
+    renderAll();
+  }
+  function setQty(sku, qty) {
+    for (var i = 0; i < cart.length; i++) {
+      if (cart[i].sku === sku) {
+        if (qty <= 0) cart.splice(i, 1); else cart[i].qty = qty;
+        break;
+      }
+    }
+    renderAll();
+  }
+  function removeFromCart(sku) { setQty(sku, 0); }
+
+  // ---- cart drawer ----
+  function openCart() {
+    $("drawer-overlay").classList.add("open");
+    $("cart-drawer").classList.add("open");
+    document.body.classList.add("no-scroll");
+  }
+  function closeCart() {
+    $("drawer-overlay").classList.remove("open");
+    $("cart-drawer").classList.remove("open");
+    document.body.classList.remove("no-scroll");
+  }
+
+  function renderCartBubble(bump) {
+    var n = cartCount();
+    var els = document.querySelectorAll(".cart-count, .cart-count-mirror, #cart-count");
+    els.forEach(function (el) {
+      el.textContent = n;
+      el.classList.toggle("show", n > 0);
+      if (bump && n > 0) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+    });
+  }
+
+  function renderDrawer() {
+    var box = $("drawer-items");
+    if (!cart.length) {
+      box.innerHTML =
+        '<div class="drawer-empty">' +
+          '<div class="ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></div>' +
+          '<p>Your cart is empty.</p>' +
+        '</div>';
+      $("drawer-foot").style.display = "none";
+      return;
+    }
+    $("drawer-foot").style.display = "block";
+    var html = "";
+    for (var i = 0; i < cart.length; i++) {
+      var p = find(cart[i].sku), q = cart[i].qty;
+      html +=
+        '<div class="line-item">' +
+          '<img src="' + p.image + '" alt="' + p.title + '">' +
+          '<div>' +
+            '<div class="li-title">' + p.title + '</div>' +
+            '<div class="li-meta">' + p.category + '</div>' +
+            '<div class="li-qty">' +
+              '<button data-dec="' + p.sku + '" aria-label="Decrease">−</button>' +
+              '<span class="n">' + q + '</span>' +
+              '<button data-inc="' + p.sku + '" aria-label="Increase">+</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="text-align:right">' +
+            '<div class="li-price">' + money(p.price_usdc * q) + '</div>' +
+            '<button class="li-remove" data-rm="' + p.sku + '">Remove</button>' +
+          '</div>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+    $("drawer-subtotal").textContent = moneyCur(subtotal());
+  }
+
+  // ---- checkout summary ----
+  function renderCheckout() {
+    var box = $("summary-items");
+    if (!box) return;
+    var html = "";
+    for (var i = 0; i < cart.length; i++) {
+      var p = find(cart[i].sku), q = cart[i].qty;
+      html +=
+        '<div class="sum-item">' +
+          '<div class="sum-thumb"><img src="' + p.image + '" alt="' + p.title + '"><span class="qbadge">' + q + '</span></div>' +
+          '<div><div class="sum-name">' + p.title + '</div><div class="sum-meta">' + p.category + '</div></div>' +
+          '<div class="sum-price">' + money(p.price_usdc * q) + '</div>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+    var sub = subtotal();
+    $("sum-subtotal").textContent = money(sub);
+    $("sum-shipping").textContent = sub >= 50 ? "Free" : money(6.00);
+    $("sum-total").innerHTML = money(sub + (sub >= 50 ? 0 : 6.00)) + ' <span class="cur">' + CUR + '</span>';
+    var payTotal = money(sub + (sub >= 50 ? 0 : 6.00));
+    $("qr-amount").textContent = payTotal;
+    $("sf-amount").innerHTML = payTotal + ' <span class="cur">USDC</span>';
+  }
+
+  function renderAll(bump) {
+    renderCartBubble(bump);
+    renderDrawer();
+    renderCheckout();
+  }
+
+  // ---- go to checkout ----
+  function goCheckout() {
+    if (!cart.length) addToCart(STAGE_SKU, 1); // safety: never an empty checkout
+    closeCart();
+    checkoutDone = false;
+    autoAdvanced = false;
+    $("checkout-form").style.display = "";
+    $("checkout-success").classList.remove("show");
+    renderCheckout();
+    show("checkout");
+    // If the order already landed on-chain by now, sync immediately (Director-driven).
+    if (orderSeenVisible) toSuccess(true);
+  }
+
+  function buyNow(sku) {
+    addToCart(sku, pdpQty());
+    goCheckout();
+  }
+
+  // ---- success state ----
+  function orderSeenEvent() {
+    var TL = window.TIMELINE || [];
+    for (var i = 0; i < TL.length; i++) if (TL[i].action === "order_seen") return TL[i];
+    return null;
+  }
+  function toSuccess(viaDirector) {
+    if (checkoutDone) return;
+    checkoutDone = true;
+    autoAdvanced = !!viaDirector;
+    closeModal();
+    var ev = orderSeenEvent();
+    var order = (orderSeenVisible && ev && ev.result && ev.result.order_id) ? ev.result.order_id : "#1042";
+    var tx = (orderSeenVisible && ev && ev.tx_sig) ? ev.tx_sig : "4QbuyTaper…7kP";
+    $("suc-order").textContent = order;
+    $("suc-tx").textContent = tx;
+    // amount reflects the staged taper order ($3.00) by default, else live cart total
+    var amt = cart.length ? subtotal() : 3.00;
+    $("suc-amount").textContent = money(amt) + " " + CUR;
+    $("checkout-form").style.display = "none";
+    $("checkout-success").classList.add("show");
+    if ($("view-checkout").classList.contains("is-active")) window.scrollTo(0, 0);
+  }
+
+  // ---- Solflare modal ----
+  function openModal() { $("solflare-modal").classList.add("open"); $("sf-prompt").style.display = ""; $("sf-signing").classList.remove("show"); document.body.classList.add("no-scroll"); }
+  function closeModal() { $("solflare-modal").classList.remove("open"); document.body.classList.remove("no-scroll"); }
+  function approveSolflare() {
+    $("sf-prompt").style.display = "none";
+    $("sf-signing").classList.add("show");
+    setTimeout(function () { closeModal(); toSuccess(); }, 1200);
+  }
+
+  // ---- wire events ----
+  function onClick(sel, fn) {
+    document.querySelectorAll(sel).forEach(function (el) { el.addEventListener("click", function (e) { e.preventDefault(); fn(e, el); }); });
+  }
+
+  // delegated clicks on home + pdp views
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var card = t.closest ? t.closest(".card") : null;
+    var quickadd = t.closest ? t.closest("[data-quickadd]") : null;
+    var openSku = t.closest ? t.closest("[data-open-sku]") : null;
+    var homeLink = t.closest ? t.closest("[data-home]") : null;
+    var jump = t.closest ? t.closest("[data-jump]") : null;
+
+    if (quickadd) { e.preventDefault(); e.stopPropagation(); addToCart(quickadd.getAttribute("data-quickadd"), 1); openCart(); renderCartBubble(true); return; }
+    if (openSku) { e.preventDefault(); openPDP(openSku.getAttribute("data-open-sku")); return; }
+    if (homeLink) { e.preventDefault(); goHome(); return; }
+    if (jump) { e.preventDefault(); goHome(); setTimeout(function () { var s = $("grid-section"); if (s) s.scrollIntoView({ behavior: "smooth" }); }, 60); return; }
+    if (card) { e.preventDefault(); openPDP(card.getAttribute("data-sku")); return; }
+
+    // drawer qty controls (delegated, items re-render)
+    var inc = t.closest ? t.closest("[data-inc]") : null;
+    var dec = t.closest ? t.closest("[data-dec]") : null;
+    var rm  = t.closest ? t.closest("[data-rm]")  : null;
+    if (inc) { var s1 = inc.getAttribute("data-inc"); addToCart(s1, 1); return; }
+    if (dec) { var s2 = dec.getAttribute("data-dec"); var c = 0; for (var i=0;i<cart.length;i++) if(cart[i].sku===s2) c=cart[i].qty; setQty(s2, c - 1); return; }
+    if (rm)  { removeFromCart(rm.getAttribute("data-rm")); return; }
+  });
+
+  // cart toggles
+  document.querySelectorAll("#cart-toggle, .pdp-cart-toggle").forEach(function (el) {
+    el.addEventListener("click", function (e) { e.preventDefault(); openCart(); });
+  });
+  $("drawer-close").addEventListener("click", closeCart);
+  $("drawer-overlay").addEventListener("click", closeCart);
+  $("drawer-checkout").addEventListener("click", function (e) { e.preventDefault(); goCheckout(); });
+
+  // PDP buttons
+  $("pdp-add").addEventListener("click", function () { addToCart(currentSku, pdpQty()); openCart(); renderCartBubble(true); });
+  $("pdp-buynow").addEventListener("click", function () { buyNow(currentSku); });
+  $("qty-minus").addEventListener("click", function () { $("qty-input").value = Math.max(1, pdpQty() - 1); });
+  $("qty-plus").addEventListener("click", function () { $("qty-input").value = Math.min(99, pdpQty() + 1); });
+
+  // variant chips
+  document.querySelectorAll("#pdp-variants .variant-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      document.querySelectorAll("#pdp-variants .variant-chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+      chip.setAttribute("aria-pressed", "true");
+    });
+  });
+  // pdp thumbs swap main image
+  $("pdp-thumbs").addEventListener("click", function (e) {
+    var b = e.target.closest(".pdp-thumb"); if (!b) return;
+    document.querySelectorAll("#pdp-thumbs .pdp-thumb").forEach(function (x) { x.setAttribute("aria-current", "false"); });
+    b.setAttribute("aria-current", "true");
+    var img = b.querySelector("img"); if (img) $("pdp-img").src = img.src;
+  });
+
+  // checkout payment paths
+  $("connect-solflare").addEventListener("click", openModal);
+  $("qr-paid").addEventListener("click", function (e) { e.preventDefault(); toSuccess(); });
+  $("sf-cancel").addEventListener("click", closeModal);
+  $("sf-approve").addEventListener("click", approveSolflare);
+  $("solflare-modal").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); closeCart(); } });
+
+  // ---- boot ----
+  renderGrid();
+  // Pre-seed the staged demo product into the cart so checkout is one click away,
+  // but leave the shopper on the home page to browse freely.
+  addToCart(STAGE_SKU, 1);
+  renderAll();
+
+  // ---- Director sync ----
+  if (window.Director && typeof window.Director.init === "function") {
+    window.Director.init({ durationSec: (SIM.durationSec || 90) });
+    window.Director.onTick(function (state) {
+      var seen = false;
+      var evs = state.events || [];
+      for (var i = 0; i < evs.length; i++) { if (evs[i].action === "order_seen") { seen = true; break; } }
+      orderSeenVisible = seen;
+      // Auto-advance to success ONLY when the order has landed AND we're on checkout.
+      // Never force-navigate other views; manual clicks remain independent.
+      if (seen && $("view-checkout").classList.contains("is-active") && !checkoutDone) {
+        toSuccess(true);
+      }
+      // Scrub-back BEFORE the order: revert ONLY a Director-driven success so the demo
+      // can replay. A manual success (autoAdvanced=false) is left untouched.
+      if (!seen && checkoutDone && autoAdvanced && $("view-checkout").classList.contains("is-active")) {
+        checkoutDone = false;
+        autoAdvanced = false;
+        $("checkout-success").classList.remove("show");
+        $("checkout-form").style.display = "";
+      }
+    });
+  }
+
+  // expose a little for debugging / narration (non-essential)
+  window.__store = { addToCart: addToCart, openPDP: openPDP, goCheckout: goCheckout, state: function () { return { cart: cart, checkoutDone: checkoutDone, orderSeenVisible: orderSeenVisible }; } };
+})();
+</script>
+</body>
+</html>
