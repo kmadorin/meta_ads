@@ -15,6 +15,7 @@ def isolate_db(tmp_path, monkeypatch):
     monkeypatch.setenv("USDC_MINT_DEVNET", "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU")
     monkeypatch.setenv("SHOPIFY_OWNER_WALLET", "9oWNERwa11et1111111111111111111111111111111")
     db_module.init_db()
+    db_module.load_seed()
     yield
 
 
