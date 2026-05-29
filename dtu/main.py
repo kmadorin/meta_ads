@@ -45,6 +45,10 @@ def register_routes(app: FastAPI) -> None:
 
     app.include_router(updates.router)
 
+    from dtu.routes import manager
+
+    app.include_router(manager.router)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
