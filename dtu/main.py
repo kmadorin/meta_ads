@@ -41,21 +41,22 @@ def register_routes(app: FastAPI) -> None:
     else:
         app.include_router(youtube.router)
         app.include_router(tiktok.router)
-    from dtu.routes import manager
-
-    app.include_router(manager.router)
-
-    from dtu.routes import updates
-
-    app.include_router(updates.router)
-
     from pathlib import Path
 
     from fastapi.staticfiles import StaticFiles
 
+    from dtu.routes import manager
+
+    app.include_router(manager.router)
+
     static_dir = Path(__file__).parent / "manager_static"
     static_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/manager/static", StaticFiles(directory=str(static_dir)), name="manager_static")
+
+    # Register the Graph-style catch-all (GET /{node_id}) last so explicit /manager* routes win.
+    from dtu.routes import updates
+
+    app.include_router(updates.router)
 
 
 @asynccontextmanager

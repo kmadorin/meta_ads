@@ -8,6 +8,20 @@ const NUMCOLS = new Set([3, 4, 5, 6, 7, 8]);
 // Delivery dot classes the server emits via delivery.dot_class (see dtu/routes/manager.py _DELIVERY).
 const DOT_CLASSES = ["dot--active", "dot--learning", "dot--review", "dot--rejected", "dot--off"];
 
+// Snapshot strings (names, creative copy) are interpolated into innerHTML — escape them so a
+// stray "<" or quote in a creative can't break the table or inject markup mid-demo.
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// Only allow http(s)/relative image URLs into src="" attributes.
+function safeUrl(u) {
+  if (!u) return "";
+  return /^(https?:|\/)/i.test(u) ? esc(u) : "";
+}
+
 function el(tag, cls, html) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -36,13 +50,13 @@ function renderCrumbs() {
   const d = state.data;
   if (state.campaignId) {
     const camp = (d.campaigns || []).find(x => x.id === state.campaignId);
-    const chip = el("span", "chip", "Campaign: " + (camp ? camp.name : state.campaignId) + " ×");
+    const chip = el("span", "chip", "Campaign: " + esc(camp ? camp.name : state.campaignId) + " ×");
     chip.onclick = () => { state.campaignId = null; state.adsetId = null; render(); };
     c.appendChild(chip);
   }
   if (state.adsetId) {
     const a = (d.adsets || []).find(x => x.id === state.adsetId);
-    const chip = el("span", "chip", "Ad set: " + (a ? a.name : state.adsetId) + " ×");
+    const chip = el("span", "chip", "Ad set: " + esc(a ? a.name : state.adsetId) + " ×");
     chip.onclick = () => { state.adsetId = null; render(); };
     c.appendChild(chip);
   }
@@ -75,9 +89,10 @@ function deliveryCell(delivery) {
 function row(name, delivery, metrics, on, onClick, thumb) {
   const tr = el("tr");
   tr.appendChild(el("td", null, `<span class="toggle ${on ? "on" : ""}"></span>`));
-  const img = thumb ? `<img class="thumb" src="${thumb}" alt="">` : `<span class="thumb"></span>`;
+  const safeThumb = safeUrl(thumb);
+  const img = safeThumb ? `<img class="thumb" src="${safeThumb}" alt="">` : `<span class="thumb"></span>`;
   const dot = delivery ? `<span class="status-dot ${delivery.dot_class}"></span>` : "";
-  tr.appendChild(el("td", null, `<div class="namecell">${img}<span>${dot}${name}</span></div>`));
+  tr.appendChild(el("td", null, `<div class="namecell">${img}<span>${dot}${esc(name)}</span></div>`));
   tr.appendChild(el("td", null, delivery ? deliveryCell(delivery) : "—"));
   metricCells(metrics).forEach(cell => tr.appendChild(el("td", "num", cell)));
   if (onClick) tr.onclick = onClick;
@@ -147,17 +162,18 @@ function showPreview(ad) {
   state.openAdId = ad.id;
   const c = ad.creative;
   const p = document.getElementById("preview");
-  const img = c.image_url ? `<img class="pv-img" src="${c.image_url}" alt="">` : `<div class="pv-img"></div>`;
+  const safeImg = safeUrl(c.image_url);
+  const img = safeImg ? `<img class="pv-img" src="${safeImg}" alt="">` : `<div class="pv-img"></div>`;
   p.innerHTML = `
     <div class="pv-head">
       <span class="pv-avatar"></span>
-      <span><div class="pv-page">${c.page_name}</div><div class="pv-spon">Sponsored</div></span>
+      <span><div class="pv-page">${esc(c.page_name)}</div><div class="pv-spon">Sponsored</div></span>
     </div>
-    <div class="pv-text">${c.primary_text || ""}</div>
+    <div class="pv-text">${esc(c.primary_text)}</div>
     ${img}
     <div class="pv-link">
-      <span class="pv-headline">${c.headline || ""}</span>
-      <button class="pv-cta">${c.cta || "Shop Now"}</button>
+      <span class="pv-headline">${esc(c.headline)}</span>
+      <button class="pv-cta">${esc(c.cta || "Shop Now")}</button>
     </div>
     <div class="pv-foot"><span>Like</span><span>Comment</span><span>Share</span></div>`;
   p.classList.add("show");
