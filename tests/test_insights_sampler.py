@@ -53,3 +53,18 @@ def test_sample_insights_shape_and_ctr_band() -> None:
     assert isinstance(samples[0]["clicks"], str)
     assert isinstance(samples[0]["conversions"], list)
     assert isinstance(samples[0]["purchase_roas"], list)
+
+
+def test_sample_insights_emits_hook_and_hold_rate() -> None:
+    seeds = [{"id": "s", "body_text": "candle warm cozy", "approx_ctr": 2.0, "approx_roas": 3.0}]
+    ad_row = {
+        "id": "120200000000010",
+        "body_text": "candle warm cozy evening",
+        "image_url": "img.jpg",
+        "lifecycle_state": "STEADY",
+    }
+
+    sample = sample_insights(ad_row, sim_day=2, seeds=seeds)
+
+    assert 0.0 <= sample["hook_rate"] <= 1.0
+    assert 0.0 <= sample["hold_rate"] <= 1.0

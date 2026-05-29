@@ -51,6 +51,8 @@ def sample_insights(
     spend_cents = int(impressions / 1000.0 * cpm * 100.0)
     conversions = max(0, int(clicks * chooser.uniform(0.02, 0.08)))
     roas = max(0.0, chooser.lognormvariate(0.0, 0.35)) * seed_roas / 2.71828
+    hook_rate = min(1.0, max(0.0, chooser.betavariate(2.0, 3.0)))
+    hold_rate = min(1.0, max(0.0, chooser.betavariate(2.0, 4.0)))
     today = date.today().isoformat()
 
     return {
@@ -67,6 +69,8 @@ def sample_insights(
             }
         ],
         "purchase_roas": [{"action_type": "omni_purchase", "value": f"{roas:.2f}"}],
+        "hook_rate": round(hook_rate, 4),
+        "hold_rate": round(hold_rate, 4),
         "date_start": today,
         "date_stop": today,
     }
