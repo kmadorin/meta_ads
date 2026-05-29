@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -100,4 +101,7 @@ def iso_now() -> str:
 
 
 def order_id() -> str:
-    return f"ord_{int(time.time_ns())}"
+    # Random suffix guards against time_ns() collisions when the sim trickle and
+    # a checkout (or two rapid checkouts) land in the same nanosecond bucket —
+    # a duplicate PRIMARY KEY would otherwise raise IntegrityError on INSERT.
+    return f"ord_{int(time.time_ns())}_{secrets.token_hex(3)}"
