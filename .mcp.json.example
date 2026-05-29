@@ -13,6 +13,15 @@
       "command": "python",
       "args": ["-m", "shopify_mcp"],
       "env": { "SHOPIFY_BASE_URL": "http://localhost:8002" }
+    },
+    "apify-fb-ads": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.apify.com/?tools=apify/facebook-ads-scraper",
+        "--header",
+        "Authorization: Bearer REPLACE_WITH_APIFY_API_TOKEN"
+      ]
     }
   }
 }
