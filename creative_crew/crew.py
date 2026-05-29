@@ -24,12 +24,12 @@ async def generate_creative(
     # 3. Editor: 12-point QA gate + compliance.
     verdict = await agents.run_editor(concept, image_url)
     scores = verdict["scores"]
+    # Always aggregate qa over CHECKLIST_DIMS (single source of truth); a
+    # compliance failure then forces a reject regardless of the aggregate.
+    qa, approved, reject_reason = agents.editor_gate(scores)
     if not verdict.get("compliance_ok", True):
-        # compliance failure forces a reject regardless of aggregate
-        qa = round(sum(scores.values()) / len(scores), 2)
-        approved, reject_reason = False, "Compliance: " + verdict.get("notes", "FTC/audio/voice violation")
-    else:
-        qa, approved, reject_reason = agents.editor_gate(scores)
+        approved = False
+        reject_reason = "Compliance: " + verdict.get("notes", "FTC/audio/voice violation")
 
     return Creative(
         creative_id=derivative_of and f"cr_{uuid.uuid4().hex[:8]}_d" or f"cr_{uuid.uuid4().hex[:8]}",
