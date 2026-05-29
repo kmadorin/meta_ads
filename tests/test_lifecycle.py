@@ -59,7 +59,7 @@ def _insert_ad(state: str, entered_minutes_ago: int) -> str:
 
 
 def test_pending_review_to_active_after_30_sim_min(monkeypatch) -> None:
-    monkeypatch.setattr("dtu.review_feedback.maybe_reject", lambda _id, rng=None: None)
+    monkeypatch.setattr("dtu.review_feedback.maybe_reject", lambda _id, rng=None, destiny=None: None)
     _insert_ad("PENDING_REVIEW", entered_minutes_ago=31)
 
     advance_lifecycle()
@@ -197,3 +197,32 @@ def test_reset_review_on_creative_change() -> None:
     assert row["review_feedback"] is None
     assert row["lifecycle_state"] == "PENDING_REVIEW"
     assert row["creative_id"] == "cr_new"
+
+
+def test_reject_destiny_forces_rejected_lifecycle() -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from dtu.db import db
+    from dtu.lifecycle import advance_lifecycle
+
+    old = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO ads(id, account_id, name, adset_id, creative_id, status, "
+            "review_status, lifecycle_state, state_entered_at, fingerprint, destiny, created_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("ad_reject", "act_X", "a", "as1", "cr1", "PAUSED", "PENDING_REVIEW",
+             "PENDING_REVIEW", old, "fp", "REJECT", old),
+        )
+
+    advance_lifecycle()
+
+    with db() as conn:
+        row = conn.execute(
+            "SELECT lifecycle_state, review_status, review_feedback FROM ads WHERE id=?",
+            ("ad_reject",),
+        ).fetchone()
+
+    assert row["lifecycle_state"] == "REJECTED"
+    assert row["review_status"] == "REJECTED"
+    assert row["review_feedback"]

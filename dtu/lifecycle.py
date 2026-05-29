@@ -59,14 +59,14 @@ def advance_lifecycle() -> None:
     now_iso = now.isoformat()
     with db() as conn:
         rows = conn.execute(
-            "SELECT id, lifecycle_state, state_entered_at FROM ads "
+            "SELECT id, lifecycle_state, state_entered_at, destiny FROM ads "
             "WHERE lifecycle_state IN ('PENDING_REVIEW', 'ACTIVE', 'LEARNING', 'STEADY')"
         ).fetchall()
         for row in rows:
             entered = datetime.fromisoformat(row["state_entered_at"])
             age = now - entered
             if row["lifecycle_state"] == "PENDING_REVIEW" and age >= PENDING_TO_ACTIVE:
-                feedback = review_feedback.maybe_reject(row["id"])
+                feedback = review_feedback.maybe_reject(row["id"], destiny=row["destiny"])
                 if feedback is not None:
                     _set_state(
                         conn,
