@@ -115,3 +115,19 @@ async def get_ad_insights(ad_id: str, conn=Depends(get_conn)) -> dict[str, objec
     }
     data = _cached_sample(ad, _load_seeds(), conn=conn)
     return {"data": [data], "paging": {"cursors": {"before": "", "after": ""}}}
+
+
+def get_top_performing_ad_id() -> str | None:
+    from dtu.db import db
+
+    with db() as conn:
+        row = conn.execute(
+            "SELECT ad_id FROM insights_snapshots "
+            "GROUP BY ad_id ORDER BY AVG(purchase_roas) DESC LIMIT 1"
+        ).fetchone()
+    return row["ad_id"] if row else None
+
+
+@router.get("/top_ad")
+async def top_ad() -> dict[str, str | None]:
+    return {"ad_id": get_top_performing_ad_id()}
