@@ -17,7 +17,7 @@ async def _reason_native(system: str, prompt: str, max_turns: int = 1) -> str:
         query,
     )
 
-    opts = ClaudeAgentOptions(system_prompt=system, max_turns=max_turns)
+    opts = ClaudeAgentOptions(system_prompt=system, max_turns=max_turns, allowed_tools=[])
     out: list[str] = []
     async for msg in query(prompt=prompt, options=opts):
         if isinstance(msg, AssistantMessage):
@@ -41,7 +41,7 @@ async def _reason_subprocess(system: str, prompt: str, max_turns: int = 1) -> st
     return stdout.decode().strip()
 
 
-async def reason(system: str, prompt: str, max_turns: int = 1) -> str:
+async def reason(system: str, prompt: str, max_turns: int = 3) -> str:
     """Single-shot text reasoning for brand inference / plan narration."""
     if MODEL_CLIENT_MODE == "subprocess":
         return await _reason_subprocess(system, prompt, max_turns)

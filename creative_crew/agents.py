@@ -53,21 +53,41 @@ def editor_gate(scores: dict) -> tuple[float, bool, str | None]:
     return qa, False, reason
 
 
-async def _query_json(role: str, prompt: str) -> dict:
-    """Run one Claude Agent SDK query() with the role's skill as system prompt;
-    parse the JSON object the agent returns. Single LLM seam (monkeypatched in tests)."""
-    from claude_agent_sdk import ClaudeAgentOptions, query  # lazy import
+async def _query_once(role: str, prompt: str) -> str:
+    """One Claude Agent SDK query() returning concatenated assistant text.
+    Tools are disabled so the role stays a pure JSON generator (no scraping /
+    permission detours that burn turns and never emit the object)."""
+    from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, TextBlock, query  # lazy import
 
     system = _load_skill(role)
-    options = ClaudeAgentOptions(system_prompt=system)
+    options = ClaudeAgentOptions(system_prompt=system, max_turns=5, allowed_tools=[])
     chunks: list[str] = []
     async for message in query(prompt=prompt, options=options):
-        text = getattr(message, "result", None) or getattr(message, "text", None)
-        if isinstance(text, str):
-            chunks.append(text)
-    raw = "".join(chunks).strip()
-    start, end = raw.find("{"), raw.rfind("}")
-    return json.loads(raw[start : end + 1])
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    chunks.append(block.text)
+    return "".join(chunks).strip()
+
+
+async def _query_json(role: str, prompt: str) -> dict:
+    """Run the role query and parse the JSON object it returns. Strips markdown
+    fences, tolerates literal control chars (strict=False), and retries once on
+    a parse failure (the model usually emits valid JSON on the second pass).
+    Single LLM seam (monkeypatched in tests)."""
+    strict_hint = "\n\nOutput ONLY the raw JSON object. No markdown fences, no prose."
+    last_err: Exception | None = None
+    for attempt in range(2):
+        raw = await _query_once(role, prompt if attempt == 0 else prompt + strict_hint)
+        start, end = raw.find("{"), raw.rfind("}")
+        if start == -1 or end == -1:
+            last_err = ValueError(f"no JSON object in {role} output: {raw[:200]!r}")
+            continue
+        try:
+            return json.loads(raw[start : end + 1], strict=False)
+        except json.JSONDecodeError as exc:
+            last_err = exc
+    raise last_err  # type: ignore[misc]
 
 
 async def run_strategist(brand: dict, hook: str | None, derivative_of: str | None, fix_hint: str | None) -> dict:

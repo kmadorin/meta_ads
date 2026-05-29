@@ -34,7 +34,8 @@ async def _run_argv(argv: list[str]) -> str:
 async def generate_image(prompt: str, account: str = "shopify_owner") -> dict:
     """Pay-per-image via the pay MCP curl tool. Returns {url, cache_hit, cost_usdc}."""
     body = json.dumps({"prompt": prompt, "size": "1024x1024"})
-    argv = ["pay", "--account", account, "curl", IMAGE_URL, "--method", "POST", "--body", body, "--json"]
+    argv = ["pay", "--account", account, "curl", "-s", "-X", "POST", IMAGE_URL,
+            "-H", "Content-Type: application/json", "-d", body]
     raw = await _run_argv(argv)
     data = json.loads(raw)
     data.setdefault("cost_usdc", IMAGE_COST_USDC)

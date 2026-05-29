@@ -4,6 +4,7 @@
 __pycache__/
 *.pyc
 image_proxy/cache/
+inference_proxy/cache/
 .venv/
 .pytest_cache/
 .run/
