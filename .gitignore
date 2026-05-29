@@ -10,3 +10,4 @@ image_proxy/cache/
 policies/spending-cap.json
 policies/spending-cap.py
 meta_ads_mcp_fork/
+.DS_Store

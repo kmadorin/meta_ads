@@ -35,17 +35,25 @@ def settle_topup(
 
 @router.post("/act_{account_id}/topup")
 async def topup(account_id: str, request: Request) -> dict[str, int | str]:
-    body = await request.json()
-    amount_usdc = body.get("amount_usdc")
-    if amount_usdc is None:
-        raise HTTPException(status_code=400, detail="amount_usdc required")
+    # Settled amount is authoritative — comes from middleware after on-chain settle.
+    # Body field amount_usdc is advisory (used by resolver to size the 402 challenge).
+    tx_signature = request.scope.get("x402_settlement_tx") or "unsettled"
+    settled_micro = int(request.scope.get("x402_settled_micro") or 0)
+    if settled_micro == 0:
+        try:
+            body = await request.json()
+            amount_usdc = float(body.get("amount_usdc", 0))
+        except Exception:
+            amount_usdc = 0.0
+        if amount_usdc <= 0:
+            raise HTTPException(status_code=400, detail="amount_usdc required")
+        amount_cents = int(round(amount_usdc * 100))
+    else:
+        amount_cents = settled_micro // 10_000  # 1e6 micro USDC -> 1e2 cents
 
-    settlement = getattr(request.state, "x402_settlement", None)
-    tx_signature = getattr(settlement, "tx_signature", "unsettled")
-    amount_cents = int(round(float(amount_usdc) * 100))
     new_balance, _ = settle_topup(
         account_id=account_id,
         amount_cents=amount_cents,
         tx_signature=tx_signature,
     )
-    return {"new_balance_cents": new_balance, "tx_signature": tx_signature}
+    return {"new_balance_cents": new_balance, "tx_signature": tx_signature, "credited_cents": amount_cents}

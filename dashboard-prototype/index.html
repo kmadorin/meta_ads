@@ -10,6 +10,7 @@
   rel="stylesheet"
   href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
 />
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
 <style>
   :root {
     --bg:        #FAF7F2;
@@ -260,6 +261,295 @@
     min-width: 90px;
     text-align: right;
   }
+
+  /* ─── screen 1: onboard ─── */
+  .onboard {
+    max-width: 720px;
+    margin: 60px auto 0;
+    text-align: center;
+  }
+  .onboard .eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .onboard h1 {
+    font-family: var(--serif);
+    font-size: 52px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+  .onboard .sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 540px;
+    margin: 0 auto 32px;
+    line-height: 1.55;
+  }
+  .url-row {
+    display: flex;
+    gap: 8px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .url-row input {
+    flex: 1;
+    font: inherit;
+    font-size: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .url-row input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .url-row .btn { padding: 14px 22px; }
+  .url-skip {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+  }
+  .url-skip:hover { color: var(--ink-2); }
+  .url-error {
+    color: var(--bad);
+    font-size: 13px;
+    margin-top: 8px;
+    min-height: 18px;
+  }
+
+  .console {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 32px auto 0;
+    max-width: 560px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-2);
+    text-align: left;
+    min-height: 140px;
+  }
+  .console .line {
+    padding: 4px 0;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .console .line .mark {
+    width: 14px;
+    color: var(--muted-2);
+    flex: 0 0 14px;
+  }
+  .console .line.done .mark { color: var(--ok); }
+  .console .line .text { color: var(--ink-2); }
+  .console .line .extra { color: var(--muted); margin-left: 4px; font-style: italic; }
+  .console .line.pending .text::after {
+    content: " ···";
+    color: var(--muted-2);
+    animation: typing 1.2s infinite;
+  }
+  @keyframes typing {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .fb-connect {
+    margin-top: 28px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    pointer-events: none;
+  }
+  .fb-connect.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  /* ─── screen 2: plan & pay ─── */
+  .plan-wrap { max-width: 1080px; margin: 0 auto; }
+
+  .conn-chips { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+  .conn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .conn-chip .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  .conn-chip .lab { color: var(--muted); }
+
+  .plan-hero {
+    font-family: var(--serif);
+    font-size: 36px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin: 0 0 6px;
+    font-weight: 500;
+  }
+  .plan-sub { color: var(--muted); margin: 0 0 32px; font-size: 16px; }
+
+  .picker-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .picker-head h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    margin: 0;
+  }
+  .picker-head .sel-count { color: var(--muted); font-size: 13px; }
+
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .product-tile {
+    position: relative;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+  }
+  .product-tile:hover { border-color: var(--ink-2); }
+  .product-tile.selected { border-color: var(--accent); }
+  .product-tile.deselected { opacity: 0.35; }
+  .product-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .product-tile .name {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(31,26,20,0.7));
+    color: white;
+    font-size: 12px;
+    padding: 14px 10px 8px;
+    text-align: left;
+  }
+  .product-tile.deselected .name { text-decoration: line-through; }
+  .product-tile .check {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: transparent;
+  }
+  .product-tile.selected .check {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* ─── screen 2: plan rows ─── */
+  .plan-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 0 24px;
+    margin: 24px 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .plan-row {
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .plan-row:last-child { border-bottom: none; }
+  .plan-row .k { color: var(--muted); font-size: 14px; }
+  .plan-row .v { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .plan-row input[type="text"],
+  .plan-row textarea {
+    font: inherit;
+    font-size: 15px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    width: 100%;
+  }
+  .plan-row input[type="text"]:focus,
+  .plan-row textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    background: var(--surface-2);
+  }
+  .plan-row textarea { resize: vertical; min-height: 38px; }
+  .plan-row .stepper-btns { display: flex; gap: 4px; align-items: center; }
+  .plan-row .stepper-btns button {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .plan-row .num { font-family: var(--serif); font-size: 18px; min-width: 60px; }
+  .plan-row .reset {
+    font-size: 12px;
+    color: var(--accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    display: none;
+  }
+  .plan-row.changed .reset { display: inline; }
+  .plan-row .go {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .plan-row .go:hover { color: var(--ink); }
+  .plan-total {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+  .plan-total b { font-family: var(--serif); font-size: 18px; }
 
   /* ─── screen 1: welcome / connect ─── */
   .welcome {
@@ -949,6 +1239,115 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* ─── payment block ─── */
+  .pay-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 30px;
+    box-shadow: var(--shadow-sm);
+    margin: 24px 0;
+  }
+  .pay-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pay-head h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0;
+  }
+  .pay-head .chain {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pay-grid {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .qr-block { text-align: center; }
+  .qr-block .qr {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    display: inline-block;
+  }
+  .qr-block .qr svg { width: 128px; height: 128px; display: block; }
+  .qr-block .qr-lab {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  .pay-addr-block { font-size: 13px; }
+  .pay-addr-block .row { margin-bottom: 12px; }
+  .pay-addr-block .lab { color: var(--muted); font-size: 12px; }
+  .pay-addr-block .val {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    word-break: break-all;
+  }
+  .pay-addr-block .copy {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .pay-addr-block .copy:hover { color: var(--ink); }
+  .pay-uri-btn {
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--accent);
+    background: var(--surface);
+    color: var(--accent);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .pay-uri-btn:hover { background: var(--accent-soft); }
+  .pay-hint {
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .pay-hint code { font-family: var(--mono); }
+  .pay-demo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--line);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pay-demo .why { color: var(--muted-2); font-size: 12px; font-style: italic; }
+  .pay-amount {
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
 </style>
 </head>
 <body>
@@ -958,26 +1357,22 @@
     <div class="brand"><span class="brand-dot" aria-hidden="true"></span>Creative Roulette</div>
 
     <nav class="stepper" aria-label="setup progress">
-      <div class="step live" data-step="1"><span class="n"><span>1</span></span> Connect</div>
+      <div class="step live" data-step="1"><span class="n"><span>1</span></span> Onboard</div>
       <span class="step-sep"></span>
-      <div class="step" data-step="2"><span class="n"><span>2</span></span> Guardrails</div>
+      <div class="step" data-step="2"><span class="n"><span>2</span></span> Plan</div>
       <span class="step-sep"></span>
-      <div class="step" data-step="3"><span class="n"><span>3</span></span> Brief</div>
+      <div class="step" data-step="3"><span class="n"><span>3</span></span> Review</div>
       <span class="step-sep"></span>
-      <div class="step" data-step="4"><span class="n"><span>4</span></span> Fund</div>
+      <div class="step" data-step="4"><span class="n"><span>4</span></span> Monitor</div>
       <span class="step-sep"></span>
-      <div class="step" data-step="5"><span class="n"><span>5</span></span> Review</div>
-      <span class="step-sep"></span>
-      <div class="step" data-step="6"><span class="n"><span>6</span></span> Launch</div>
-      <span class="step-sep"></span>
-      <div class="step" data-step="7"><span class="n"><span>7</span></span> Monitor</div>
+      <div class="step" data-step="5"><span class="n"><span>5</span></span> Done</div>
     </nav>
 
     <div class="topbar-right">
       <span class="wallet-chip" id="walletChip" style="display:none;">
-        <span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;"></span>
-        <span id="walletAddr">7xK…aQ4</span>
-        <span class="balance" id="walletBalance">50.00 USDC</span>
+        <span style="width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;"></span>
+        <span id="walletAddr">9FcT…AGSM</span>
+        <span class="balance" id="walletBalance">paid · in escrow</span>
       </span>
     </div>
   </div>
@@ -985,194 +1380,61 @@
 
 <main>
 
-  <!-- ────────────── 1 — welcome / connect wallet ────────────── -->
+  <!-- ────────────── 1 — onboard ────────────── -->
   <section class="screen active" data-screen="1">
-    <div class="welcome">
-      <div class="eyebrow">Autonomous marketing agent</div>
-      <h1>Hand it a brief and a budget. It runs your ads.</h1>
-      <p class="sub">Generates creatives, ships them to Meta, kills losers, scales winners, rotates around fatigue. Spends only inside the limits you set.</p>
+    <div class="onboard">
+      <div class="eyebrow">Autonomous ads for Shopify stores</div>
+      <h1>Tell us your store. We'll bring you customers.</h1>
+      <p class="sub">Paste your store URL. The agent reads your products, picks your audience, runs your Facebook ads — and only spends inside the budget you set.</p>
 
-      <div class="bullets">
-        <div class="bullet">
-          <div class="b-num">01</div>
-          <div class="b-title">You stay in control</div>
-          <div class="b-text">Hard spending caps enforced at the wallet. Pause any time.</div>
-        </div>
-        <div class="bullet">
-          <div class="b-num">02</div>
-          <div class="b-title">You approve creatives</div>
-          <div class="b-text">Agent proposes hooks and images. You greenlight before launch.</div>
-        </div>
-        <div class="bullet">
-          <div class="b-num">03</div>
-          <div class="b-title">Every dollar is logged</div>
-          <div class="b-text">On-chain spend trail. Auditable, no surprises.</div>
-        </div>
-      </div>
+      <form class="url-row" onsubmit="event.preventDefault(); submitUrl();">
+        <input id="siteUrl" type="text" placeholder="https://zenwick.com" autocomplete="off" />
+        <button class="btn accent" type="submit">Go</button>
+      </form>
+      <div class="url-error" id="urlError" aria-live="polite"></div>
+      <button class="url-skip" type="button" onclick="document.getElementById('siteUrl').value='zenwick.com'; submitUrl();">Try with a demo store</button>
 
-      <button class="btn accent lg" id="connectBtn" type="button">Connect wallet</button>
-      <p style="color:var(--muted-2);font-size:12px;margin-top:14px;">Devnet USDC · Solana</p>
+      <div class="console" id="console" style="display:none;" aria-live="polite"></div>
+
+      <button class="btn accent lg fb-connect" id="fbBtn" type="button">Connect Facebook Ads</button>
     </div>
   </section>
 
-  <!-- ────────────── 2 — guardrails ────────────── -->
+  <!-- ────────────── 2 — plan & pay ────────────── -->
   <section class="screen" data-screen="2">
-    <div class="form-wrap">
-      <h2>Set the guardrails</h2>
-      <p class="lede">These caps are enforced by your wallet. The agent literally cannot spend past them — math, not honor system.</p>
+    <div class="plan-wrap">
 
-      <form onsubmit="event.preventDefault(); goNext();">
-        <div class="field">
-          <label for="capDay">Maximum per day</label>
-          <div class="slider-wrap">
-            <input type="range" id="capDay" min="10" max="500" step="5" value="50" />
-            <div class="slider-val">$<span id="capDayV">50</span></div>
-          </div>
-          <div class="hint">Hard ceiling on total spend in any 24-hour window.</div>
-        </div>
-
-        <div class="field">
-          <label for="capHour">Maximum per hour</label>
-          <div class="slider-wrap">
-            <input type="range" id="capHour" min="2" max="50" step="1" value="10" />
-            <div class="slider-val">$<span id="capHourV">10</span></div>
-          </div>
-          <div class="hint">Stops surprise spikes. Block fires instantly at the signing layer.</div>
-        </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label for="expiry">Token expires</label>
-            <select id="expiry">
-              <option>in 24 hours</option>
-              <option>in 7 days</option>
-              <option>in 30 days</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Approved recipients</label>
-            <div style="padding:10px 14px; border:1px solid var(--line-2); border-radius:8px; background:var(--surface-2); font-size:13px; color:var(--ink-2);">
-              4 addresses · Meta DTU, image gen, inference, ad-library
-            </div>
-          </div>
-        </div>
-
-        <div class="nav-row">
-          <button class="btn" type="button" onclick="goPrev()">Back</button>
-          <button class="btn primary lg" type="submit">Continue</button>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <!-- ────────────── 3 — campaign brief ────────────── -->
-  <section class="screen" data-screen="3">
-    <div class="form-wrap">
-      <h2>What are we selling?</h2>
-      <p class="lede">Tell the agent your product, audience, and voice. It will research what’s working in your category and generate hooks.</p>
-
-      <form onsubmit="event.preventDefault(); goNext();">
-        <div class="field">
-          <label>Quick start</label>
-          <div class="preset-grid" role="group">
-            <button class="preset" type="button" aria-pressed="true">
-              <div class="p-title">ZenWick Candles</div>
-              <div class="p-text">Demo: cozy premium candles for home decor</div>
-            </button>
-            <button class="preset" type="button" aria-pressed="false">
-              <div class="p-title">Blank brief</div>
-              <div class="p-text">Fill it in yourself</div>
-            </button>
-            <button class="preset" type="button" aria-pressed="false">
-              <div class="p-title">Import from Shopify</div>
-              <div class="p-text">Pull product + voice from your store</div>
-            </button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="product">Product</label>
-          <input id="product" type="text" value="ZenWick Candles — premium hand-poured soy candles" />
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="audience">Audience</label>
-            <input id="audience" type="text" value="US women 28–45, home decor & wellness interest" />
-          </div>
-          <div class="field">
-            <label for="goal">Primary goal</label>
-            <select id="goal">
-              <option>Sales (conversions)</option>
-              <option>Awareness</option>
-              <option>Traffic</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label for="voice">Brand voice</label>
-          <textarea id="voice">Cozy, premium, slow-living. No clichés ("game-changer", "best ever"). Quiet confidence over hype.</textarea>
-        </div>
-
-        <div class="nav-row">
-          <button class="btn" type="button" onclick="goPrev()">Back</button>
-          <button class="btn primary lg" type="submit">Continue</button>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <!-- ────────────── 4 — top up ────────────── -->
-  <section class="screen" data-screen="4">
-    <div class="form-wrap" style="max-width: 900px;">
-      <h2>Fund the agent</h2>
-      <p class="lede">Move USDC from your wallet to the agent’s spending pool. You can top up more any time. Caps still apply.</p>
-
-      <div class="card" style="padding: 28px 32px;">
-        <div class="topup-grid">
-          <div>
-            <div class="field">
-              <label for="topup">Amount</label>
-              <div class="slider-wrap">
-                <input type="range" id="topup" min="5" max="100" step="5" value="25" />
-                <div class="slider-val">$<span id="topupV">25</span></div>
-              </div>
-              <div class="hint">Suggested: 50% of your daily cap for the first run.</div>
-            </div>
-
-            <div style="margin-top: 24px;">
-              <label style="font-size:13px; color:var(--muted); font-weight:500; display:block; margin-bottom:8px;">Wallet sign-off</label>
-              <ul class="check-list">
-                <li><span class="check">✓</span><div>Recipient on allowlist — <b>agent spending pool</b></div></li>
-                <li><span class="check">✓</span><div>Daily cap not exceeded — <b>$<span id="capChk1">50</span></b> remaining</div></li>
-                <li><span class="check">✓</span><div>Hourly cap not exceeded — <b>$<span id="capChk2">10</span></b> remaining</div></li>
-                <li><span class="check">✓</span><div>Token still valid — expires in 24h</div></li>
-              </ul>
-            </div>
-          </div>
-
-          <div style="background: var(--surface-2); border-radius: 12px; padding: 22px;">
-            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color: var(--muted); margin-bottom:6px;">Transaction preview</div>
-            <div style="font-family: var(--serif); font-size: 36px; line-height: 1; letter-spacing: -0.01em;">$<span id="topupV2">25</span>.00</div>
-            <div style="color: var(--muted); margin-top: 4px; font-size: 13px;">USDC · Solana devnet</div>
-            <hr style="border:none; border-top:1px dashed var(--line-2); margin: 18px 0;" />
-            <div style="font-size: 13px; color: var(--ink-2); line-height: 1.6;">
-              <div style="display:flex; justify-content:space-between;"><span style="color:var(--muted);">From</span><span class="mono" style="font-family:var(--mono);">7xK…aQ4</span></div>
-              <div style="display:flex; justify-content:space-between;"><span style="color:var(--muted);">To</span><span style="font-family:var(--mono);">agent</span></div>
-              <div style="display:flex; justify-content:space-between;"><span style="color:var(--muted);">Fee</span><span style="font-family:var(--mono);">~$0.0001</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="nav-row">
-          <button class="btn" type="button" onclick="goPrev()">Back</button>
-          <button class="btn accent lg" id="signBtn" type="button">Sign &amp; send</button>
-        </div>
+      <div class="conn-chips">
+        <span class="conn-chip"><span class="dot"></span><span class="lab">Site</span><b>zenwick.com</b> ✓</span>
+        <span class="conn-chip"><span class="dot"></span><span class="lab">Facebook Ads</span><b>Connected</b> ✓</span>
       </div>
+
+      <h2 class="plan-hero">Here's what I'd run for you.</h2>
+      <p class="plan-sub">Tweak anything you want. I'll launch as soon as you pay.</p>
+
+      <section>
+        <div class="picker-head">
+          <h3>Products · 12 found in your store</h3>
+          <span class="sel-count"><span id="selCount">12</span> of 12 selected · agent rotates creatives across these</span>
+        </div>
+        <div class="picker-grid" id="pickerGrid"></div>
+      </section>
+
+      <!-- plan rows: filled in Task 5 -->
+      <div id="planRows"></div>
+
+      <!-- payment block: filled in Task 6 -->
+      <div id="paymentBlock"></div>
+
+      <div class="nav-row" style="margin-top: 32px;">
+        <button class="btn" type="button" onclick="goTo(1)">← Back to onboarding</button>
+      </div>
+
     </div>
   </section>
 
-  <!-- ────────────── 5 — review creatives ────────────── -->
-  <section class="screen" data-screen="5">
+  <!-- ────────────── 3 — review creatives ────────────── -->
+  <section class="screen" data-screen="3">
     <div class="review-head">
       <div>
         <h2>The agent drafted 6 ads</h2>
@@ -1194,55 +1456,8 @@
     </div>
   </section>
 
-  <!-- ────────────── 6 — launch confirm ────────────── -->
-  <section class="screen" data-screen="6">
-    <div class="form-wrap" style="max-width: 980px;">
-      <h2>Ready to launch?</h2>
-      <p class="lede">Last check before the agent ships these to Meta and starts spending. You can pause at any time.</p>
-
-      <div class="launch-grid">
-        <div class="card" style="padding: 26px 30px;">
-          <h3 style="font-family:var(--serif); font-size:20px; font-weight:500; margin:0 0 14px;">Campaign</h3>
-          <div class="summary-row"><span class="k">Product</span><span class="v">ZenWick Candles</span></div>
-          <div class="summary-row"><span class="k">Audience</span><span class="v">US women 28–45 · home decor</span></div>
-          <div class="summary-row"><span class="k">Approved creatives</span><span class="v serif"><span id="finalCount">4</span> ads</span></div>
-          <div class="summary-row"><span class="k">Daily budget per ad</span>
-            <span class="v">
-              <div class="slider-wrap" style="min-width:200px;">
-                <input type="range" id="adBudget" min="5" max="30" step="1" value="10" style="width:140px;" />
-                <div class="slider-val" style="font-size:18px; min-width:60px;">$<span id="adBudgetV">10</span></div>
-              </div>
-            </span>
-          </div>
-          <div class="summary-row"><span class="k">Total daily ceiling</span><span class="v serif">$<span id="totalCeiling">40</span> / day</span></div>
-          <div class="summary-row"><span class="k">Run length</span><span class="v">5 simulated days · ~90s real time</span></div>
-
-          <h3 style="font-family:var(--serif); font-size:20px; font-weight:500; margin:24px 0 14px;">Guardrails</h3>
-          <div class="summary-row"><span class="k">Max per day</span><span class="v serif">$50.00</span></div>
-          <div class="summary-row"><span class="k">Max per hour</span><span class="v serif">$10.00</span></div>
-          <div class="summary-row"><span class="k">Token expires</span><span class="v">in 24h</span></div>
-          <div class="summary-row"><span class="k">Agent funds</span><span class="v serif">$25.00 USDC</span></div>
-        </div>
-
-        <div>
-          <div class="card" style="padding:24px; background: var(--accent-soft); border-color: color-mix(in oklch, var(--accent) 30%, transparent);">
-            <div style="font-family:var(--serif); font-size:22px; line-height:1.3; color:var(--ink); text-wrap:pretty;">
-              You’re hiring an agent that will <b>generate, ship, kill, scale, and rotate</b> ads for the next 5 days — on its own.
-            </div>
-            <div style="margin-top:14px; font-size:13px; color:var(--ink-2);">If anything looks wrong it will surface it here and stop spending. No silent failures.</div>
-          </div>
-
-          <button class="btn accent lg" id="launchBtn" type="button" style="width:100%; margin-top: 18px; padding: 18px;">
-            Launch campaign
-          </button>
-          <button class="btn" type="button" onclick="goPrev()" style="width:100%; margin-top:8px;">Back to review</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ────────────── 7 — monitor (the dashboard) ────────────── -->
-  <section class="screen" data-screen="7">
+  <!-- ────────────── 4 — monitor (the dashboard) ────────────── -->
+  <section class="screen" data-screen="4">
     <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: var(--space-md);">
       <div>
         <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em;">ZenWick Candles · 5-day creative test</div>
@@ -1416,8 +1631,8 @@
     </section>
   </section>
 
-  <!-- ────────────── 8 — summary / stopped ────────────── -->
-  <section class="screen" data-screen="8">
+  <!-- ────────────── 5 — summary / stopped ────────────── -->
+  <section class="screen" data-screen="5">
     <div class="summary-hero">
       <div class="eyebrow" style="font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:var(--accent);font-weight:600;margin-bottom:14px;">Campaign complete</div>
       <h1>You made $107.20 while you slept.</h1>
@@ -1443,8 +1658,8 @@
     </div>
 
     <div class="summary-cta">
-      <button class="btn accent lg" type="button" onclick="goTo(3)">Start a new campaign</button>
-      <button class="btn" type="button" onclick="goTo(7)" style="margin-left:8px;">View dashboard</button>
+      <button class="btn accent lg" type="button" onclick="goTo(1)">Start a new campaign</button>
+      <button class="btn" type="button" onclick="goTo(4)" style="margin-left:8px;">View dashboard</button>
     </div>
   </section>
 
@@ -1468,14 +1683,310 @@
 <script>
   // ── state machine ───────────────────────────────────────
   let current = 1;
-  const TOTAL = 8;
+  const TOTAL = 5;
+
+  const STORE = {
+    url: "zenwick.com",
+    name: "ZenWick Candles",
+    product_count: 12,
+    competitors: 47,
+    reach: 1_200_000,
+  };
+
+  const CONSOLE_LINES = [
+    { text: "Reading zenwick.com",                       extra: "12 products, 4 collections" },
+    { text: "Scraping recent Meta ads in your category", extra: "47 competitor ads pulled" },
+    { text: "Inferring your audience",                   extra: "women 28–45 · home decor · 1.2M reachable" },
+    { text: "Drafting your campaign plan",               extra: "5-day test · $50/day · 5 hooks" },
+    { text: "Generating 6 creatives",                    extra: "6 image variants drafted" },
+  ];
+
+  function streamConsole(lines, target, onDone) {
+    target.innerHTML = "";
+    target.style.display = "block";
+    let i = 0;
+    const next = () => {
+      if (i >= lines.length) { onDone && onDone(); return; }
+      const li = lines[i];
+      const row = document.createElement("div");
+      row.className = "line pending";
+      row.innerHTML = `<span class="mark">·</span><span class="text">${li.text}</span>`;
+      target.appendChild(row);
+      setTimeout(() => {
+        row.classList.remove("pending");
+        row.classList.add("done");
+        row.querySelector(".mark").textContent = "✓";
+        const extra = document.createElement("span");
+        extra.className = "extra";
+        extra.textContent = "— " + li.extra;
+        row.appendChild(extra);
+        i++;
+        setTimeout(next, 180);
+      }, 320);
+    };
+    next();
+  }
+
+  function submitUrl() {
+    const input = document.getElementById("siteUrl");
+    const err = document.getElementById("urlError");
+    const val = input.value.trim();
+    if (!val || !val.includes(".")) {
+      err.textContent = "Add your store URL — example: zenwick.com";
+      return;
+    }
+    err.textContent = "";
+    input.disabled = true;
+    document.querySelector(".url-row .btn").disabled = true;
+
+    streamConsole(CONSOLE_LINES, document.getElementById("console"), () => {
+      document.getElementById("fbBtn").classList.add("show");
+    });
+  }
+
+  function connectFB() {
+    const btn = document.getElementById("fbBtn");
+    btn.disabled = true;
+    btn.textContent = "Connecting…";
+    setTimeout(() => {
+      btn.textContent = "Connect Facebook Ads";
+      btn.disabled = false;
+      toast("Facebook Ads connected · ad account #DEMO123");
+      setTimeout(() => goTo(2), 600);
+    }, 1200);
+  }
+
+  document.getElementById("fbBtn").addEventListener("click", connectFB);
+
+  const PRODUCTS = [
+    { name: "Cozy Evening",  image: "ad1.png" },
+    { name: "Oak & Vanilla", image: "ad2.png" },
+    { name: "Forest Walk",   image: "ad3.png" },
+    { name: "Musk Smoke",    image: "ad4.png" },
+    { name: "Ashen Linen",   image: "ad5.png" },
+    { name: "Cedar Calm",    image: "ad6.png" },
+    { name: "Library Mist",  image: "ad1.png" },
+    { name: "Quiet Sunday",  image: "ad2.png" },
+    { name: "Bath Light",    image: "ad3.png" },
+    { name: "Rain on Pine",  image: "ad4.png" },
+    { name: "Sweater Hour",  image: "ad5.png" },
+    { name: "Slow Morning",  image: "ad6.png" },
+  ];
+  let productSelected = PRODUCTS.map(() => true);
+
+  function renderProducts() {
+    const grid = document.getElementById("pickerGrid");
+    if (!grid) return;
+    grid.innerHTML = PRODUCTS.map((p, i) => `
+      <button type="button" class="product-tile ${productSelected[i] ? 'selected' : 'deselected'}" data-i="${i}" aria-pressed="${productSelected[i]}">
+        <img src="${p.image}" alt="${p.name}" />
+        <span class="check">✓</span>
+        <span class="name">${p.name}</span>
+      </button>
+    `).join("");
+    document.getElementById("selCount").textContent = productSelected.filter(Boolean).length;
+  }
+
+  document.addEventListener("click", (e) => {
+    const tile = e.target.closest(".product-tile");
+    if (!tile) return;
+    const i = +tile.dataset.i;
+    productSelected[i] = !productSelected[i];
+    renderProducts();
+    renderPayment();
+  });
+
+  renderProducts();
+
+  const PLAN_DEFAULT = {
+    audience: "US women 28–45 · home decor · 1.2M reach",
+    daily_budget: 50,
+    run_days: 5,
+    voice: "Cozy, premium, slow-living. No clichés.",
+    cap_day: 50,
+    cap_hour: 10,
+  };
+  const PLAN = { ...PLAN_DEFAULT };
+
+  const PAYMENT = {
+    agent_wallet: "9FcTB7J6YJDWqm4SYXxCQwVubhPMYqCuMUWJKJtVAGSM",
+    usdc_mint:    "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    invoice_id:   "inv_" + Math.random().toString(16).slice(2, 8),
+  };
+
+  function totalUsdc() { return PLAN.daily_budget * PLAN.run_days; }
+
+  function payUri() {
+    return `solana:${PAYMENT.agent_wallet}?amount=${totalUsdc()}&spl-token=${PAYMENT.usdc_mint}&reference=${PAYMENT.invoice_id}`;
+  }
+
+  function renderQR(target, value) {
+    if (typeof QRCode === "undefined") {
+      target.textContent = value;
+      return;
+    }
+    QRCode.toString(value, { type: "svg", margin: 1 }, (err, svg) => {
+      if (err) { target.textContent = value; return; }
+      target.innerHTML = svg;
+    });
+  }
+
+  function renderPayment() {
+    const root = document.getElementById("paymentBlock");
+    if (!root) return;
+    const amount = totalUsdc();
+    const anySel = productSelected.some(Boolean);
+    root.innerHTML = `
+      <div class="pay-card">
+        <div class="pay-head">
+          <h3>Pay <span class="pay-amount">$${amount}</span> to launch</h3>
+          <span class="chain">Solana devnet · USDC</span>
+        </div>
+
+        <div class="pay-grid">
+          <div class="qr-block">
+            <div class="qr" id="qrPay"></div>
+            <div class="qr-lab">Solana Pay<br/>amount + token</div>
+          </div>
+          <div class="qr-block">
+            <div class="qr" id="qrAddr"></div>
+            <div class="qr-lab">Wallet address<br/>pick asset yourself</div>
+          </div>
+          <div class="pay-addr-block">
+            <div class="row">
+              <div class="lab">Agent wallet</div>
+              <div class="val">${PAYMENT.agent_wallet}<button class="copy" type="button" data-copy="${PAYMENT.agent_wallet}" aria-label="copy wallet">⧉</button></div>
+            </div>
+            <div class="row">
+              <div class="lab">USDC mint</div>
+              <div class="val">${PAYMENT.usdc_mint.slice(0,18)}…<button class="copy" type="button" data-copy="${PAYMENT.usdc_mint}" aria-label="copy mint">⧉</button></div>
+            </div>
+            <div class="row">
+              <div class="lab">Invoice</div>
+              <div class="val">${PAYMENT.invoice_id}</div>
+            </div>
+            <button class="pay-uri-btn" type="button" data-copy="${payUri()}">Copy Solana Pay URI</button>
+          </div>
+        </div>
+
+        <p class="pay-hint">
+          Open Phantom or Solflare on <code>devnet</code>, tap Scan, then scan the left QR for one-tap pay.
+          The right QR is the raw address — pick USDC and enter the amount yourself.
+        </p>
+
+        <div class="pay-demo">
+          <span class="why">Demo button — production polls the <code>reference</code> pubkey.</span>
+          <button class="btn accent lg" type="button" onclick="mockPay()" ${anySel ? '' : 'disabled'}>Demo: I've paid — show creatives</button>
+          ${anySel ? '' : '<span class="why" style="color:var(--bad);">Select at least one product first.</span>'}
+        </div>
+      </div>
+    `;
+
+    renderQR(document.getElementById("qrPay"), payUri());
+    renderQR(document.getElementById("qrAddr"), PAYMENT.agent_wallet);
+
+    root.querySelectorAll("button[data-copy]").forEach((b) => {
+      b.addEventListener("click", () => {
+        navigator.clipboard.writeText(b.dataset.copy);
+        toast("Copied");
+      });
+    });
+  }
+
+  function mockPay() {
+    const amt = totalUsdc();
+    toast(`Payment received · ${amt} USDC routed to agent`);
+    const chip = document.getElementById("walletChip");
+    if (chip) chip.style.display = "inline-flex";
+    setTimeout(() => goTo(3), 700);
+  }
+
+  // initial render so screen 2 has the payment block populated
+  renderPayment();
+
+  function renderPlanRows() {
+    const total = PLAN.daily_budget * PLAN.run_days;
+    const changed = (k) => PLAN[k] !== PLAN_DEFAULT[k];
+    const root = document.getElementById("planRows");
+    if (!root) return;
+    root.innerHTML = `
+      <div class="plan-card">
+
+        <div class="plan-row ${changed('audience') ? 'changed' : ''}" data-row="audience">
+          <span class="k">Audience</span>
+          <span class="v"><input id="audInput" type="text" value="${PLAN.audience.replace(/"/g,'&quot;')}" /></span>
+          <button class="reset" type="button" onclick="resetField('audience')">Reset</button>
+        </div>
+
+        <div class="plan-row ${changed('daily_budget') ? 'changed' : ''}" data-row="daily_budget">
+          <span class="k">Daily budget</span>
+          <span class="v">
+            <input id="budgetSlider" type="range" min="10" max="200" step="5" value="${PLAN.daily_budget}" style="flex:1;" />
+            <span class="num">$${PLAN.daily_budget}</span>
+          </span>
+          <button class="reset" type="button" onclick="resetField('daily_budget')">Reset</button>
+        </div>
+
+        <div class="plan-row ${changed('run_days') ? 'changed' : ''}" data-row="run_days">
+          <span class="k">Run length</span>
+          <span class="v stepper-btns">
+            <button type="button" onclick="bumpDays(-1)">−</button>
+            <span class="num">${PLAN.run_days} days</span>
+            <button type="button" onclick="bumpDays(1)">+</button>
+            <span class="plan-total" style="margin-left:14px;">Total budget: <b>$${total}</b> — $${PLAN.daily_budget} × ${PLAN.run_days} days</span>
+          </span>
+          <button class="reset" type="button" onclick="resetField('run_days')">Reset</button>
+        </div>
+
+        <div class="plan-row ${changed('voice') ? 'changed' : ''}" data-row="voice">
+          <span class="k">Brand voice</span>
+          <span class="v"><textarea id="voiceInput">${PLAN.voice}</textarea></span>
+          <button class="reset" type="button" onclick="resetField('voice')">Reset</button>
+        </div>
+
+        <div class="plan-row" data-row="guardrails">
+          <span class="k">Guardrails</span>
+          <span class="v">Max <b>$${PLAN.cap_day}/day</b> · Max <b>$${PLAN.cap_hour}/hour</b></span>
+          <span></span>
+        </div>
+
+        <div class="plan-row" data-row="creatives">
+          <span class="k">Creatives</span>
+          <span class="v">6 drafted — review before launch</span>
+          <button class="go" type="button" aria-label="open creative review" onclick="goTo(3)">→</button>
+        </div>
+
+      </div>
+    `;
+
+    document.getElementById("audInput").addEventListener("input", (e) => { PLAN.audience = e.target.value; renderPlanRows(); renderPayment(); });
+    document.getElementById("voiceInput").addEventListener("input", (e) => { PLAN.voice = e.target.value; renderPlanRows(); });
+    document.getElementById("budgetSlider").addEventListener("input", (e) => { PLAN.daily_budget = +e.target.value; renderPlanRows(); renderPayment(); });
+  }
+
+  function bumpDays(delta) {
+    PLAN.run_days = Math.max(1, Math.min(14, PLAN.run_days + delta));
+    renderPlanRows();
+    renderPayment();
+  }
+  function resetField(k) {
+    PLAN[k] = PLAN_DEFAULT[k];
+    renderPlanRows();
+    renderPayment();
+  }
+
+  renderPlanRows();
 
   function goTo(n) {
     if (n < 1 || n > TOTAL) return;
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.querySelector(`.screen[data-screen="${n}"]`).classList.add('active');
+    const target = document.querySelector(`.screen[data-screen="${n}"]`);
+    if (!target) return;
+    target.classList.add('active');
     current = n;
     updateStepper();
+    const chip = document.getElementById("walletChip");
+    if (chip) chip.style.display = n >= 3 ? "inline-flex" : "none";
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function goNext() { goTo(Math.min(current + 1, TOTAL)); }
@@ -1484,62 +1995,15 @@
   function updateStepper() {
     document.querySelectorAll('.step').forEach(el => {
       const n = +el.dataset.step;
-      el.classList.toggle('done', n < current && current <= 7);
-      el.classList.toggle('live', n === current && current <= 7);
+      el.classList.toggle('done', n < current);
+      el.classList.toggle('live', n === current);
     });
     document.querySelectorAll('.step-sep').forEach((el, i) => {
       el.classList.toggle('done', i + 1 < current);
     });
   }
 
-  // ── screen 1 — connect wallet ──────────────────────────
-  document.getElementById('connectBtn').addEventListener('click', () => {
-    const chip = document.getElementById('walletChip');
-    chip.style.display = 'inline-flex';
-    toast('Wallet connected · 50.00 USDC available');
-    setTimeout(goNext, 600);
-  });
-
-  // ── screen 2 — guardrails sliders ──────────────────────
-  const capDay = document.getElementById('capDay');
-  const capHour = document.getElementById('capHour');
-  capDay.addEventListener('input', () => {
-    document.getElementById('capDayV').textContent = capDay.value;
-    document.getElementById('capChk1').textContent = capDay.value;
-  });
-  capHour.addEventListener('input', () => {
-    document.getElementById('capHourV').textContent = capHour.value;
-    document.getElementById('capChk2').textContent = capHour.value;
-  });
-
-  // ── screen 3 — preset toggles ──────────────────────────
-  document.querySelectorAll('.preset').forEach(p => {
-    p.addEventListener('click', () => {
-      document.querySelectorAll('.preset').forEach(q => q.setAttribute('aria-pressed', 'false'));
-      p.setAttribute('aria-pressed', 'true');
-    });
-  });
-
-  // ── screen 4 — top-up slider + sign ────────────────────
-  const topup = document.getElementById('topup');
-  topup.addEventListener('input', () => {
-    document.getElementById('topupV').textContent = topup.value;
-    document.getElementById('topupV2').textContent = topup.value;
-  });
-  document.getElementById('signBtn').addEventListener('click', (e) => {
-    const btn = e.currentTarget;
-    btn.textContent = 'Signing…';
-    btn.disabled = true;
-    setTimeout(() => {
-      toast(`Signed · $${topup.value} USDC moved to agent`);
-      document.getElementById('walletBalance').textContent = (50 - +topup.value).toFixed(2) + ' USDC';
-      btn.textContent = 'Sign & send';
-      btn.disabled = false;
-      setTimeout(goNext, 700);
-    }, 900);
-  });
-
-  // ── screen 5 — creative review ─────────────────────────
+  // ── screen 3 — creative review ─────────────────────────
   const CREATIVES = [
     { hook: '"The candle that turns your couch into a retreat."', tag: 'transformation', cost: '$0.04' },
     { hook: '"12,000 candle lovers can\'t be wrong — neither can your living room."', tag: 'social-proof', cost: '$0.04' },
@@ -1576,8 +2040,6 @@
     const btn = document.getElementById('reviewContinue');
     btn.textContent = `Continue with ${n} ad${n === 1 ? '' : 's'}`;
     btn.disabled = n === 0;
-    document.getElementById('finalCount').textContent = n;
-    document.getElementById('totalCeiling').textContent = n * +document.getElementById('adBudget').value;
   }
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.c-actions button');
@@ -1605,25 +2067,7 @@
   document.getElementById('reviewContinue').addEventListener('click', goNext);
   renderCreatives();
 
-  // ── screen 6 — launch ──────────────────────────────────
-  const adBudget = document.getElementById('adBudget');
-  adBudget.addEventListener('input', () => {
-    document.getElementById('adBudgetV').textContent = adBudget.value;
-    updateApprovedCount();
-  });
-  document.getElementById('launchBtn').addEventListener('click', (e) => {
-    const btn = e.currentTarget;
-    btn.textContent = 'Shipping to Meta…';
-    btn.disabled = true;
-    setTimeout(() => {
-      toast('Campaign live · agent is running');
-      goNext();
-      btn.textContent = 'Launch campaign';
-      btn.disabled = false;
-    }, 1100);
-  });
-
-  // ── screen 7 — pause / end ─────────────────────────────
+  // ── screen 4 — pause / end ─────────────────────────────
   const modal = document.getElementById('pauseModal');
   document.getElementById('pauseBtn').addEventListener('click', () => modal.classList.add('open'));
   function closeModal() { modal.classList.remove('open'); }
@@ -1634,7 +2078,7 @@
   });
   document.getElementById('confirmEnd').addEventListener('click', () => {
     closeModal();
-    goTo(8);
+    goTo(5);
   });
 
   // ── toast ──────────────────────────────────────────────
