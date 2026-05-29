@@ -73,3 +73,13 @@ def test_iso_now_uses_python_isoformat():
     value = db_module.iso_now()
     assert value.endswith("+00:00")
     assert "T" in value
+
+
+def test_insights_snapshots_has_hook_and_hold_columns() -> None:
+    from dtu.db import db
+
+    with db() as conn:
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(insights_snapshots)").fetchall()}
+
+    assert "hook_rate" in cols
+    assert "hold_rate" in cols

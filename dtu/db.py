@@ -73,6 +73,8 @@ CREATE TABLE IF NOT EXISTS insights_snapshots (
     spend_cents INTEGER NOT NULL,
     conversions INTEGER NOT NULL,
     purchase_roas REAL NOT NULL,
+    hook_rate REAL NOT NULL DEFAULT 0,
+    hold_rate REAL NOT NULL DEFAULT 0,
     captured_at TEXT NOT NULL
 );
 
