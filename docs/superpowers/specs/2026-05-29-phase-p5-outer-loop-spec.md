@@ -181,3 +181,36 @@ A reviewer also confirms the **SDK-OAuth probe** (Task 1) is documented: which b
 - Contracts §1 (x402 wire / pay MCP curl), §2 (inference_proxy), §3 (DTU insights/destiny/top_ad), §4 (emit_action schema — owned here), §5 (shopify), §6 (creative_crew), §7 (wallets).
 - Existing port-over source: `agent/system_prompt.md` (decision rules), `agent/run.sh` (launch pattern).
 - `dtu/lifecycle.py`, `dtu/review_feedback.py`, `dtu/routes/decision_log.py`, `dtu/routes/sim.py` (state machine + sinks the loop reads/writes).
+
+---
+
+## SDK-OAuth probe result (Task 1)
+
+**Date:** 2026-05-29 · **Decision: Branch A — native `claude_agent_sdk.query()`.**
+
+`claude_agent_sdk` (v0.2.87) honors Claude Code OAuth with **no `ANTHROPIC_API_KEY`** on this
+machine. The bundled CLI authenticates via Claude Code's own OAuth credentials, so the outer
+loop uses the native `query()` path. `model_client.reason(...)` dispatches to `_reason_native`
+by default (`MODEL_CLIENT_MODE="native"`); the `claude -p` subprocess branch (`_reason_subprocess`)
+is retained as a documented fallback selectable via `AGENT_MODEL_MODE=subprocess`.
+
+Probe A (native SDK, key unset) — **PASS**:
+
+```
+$ env -u ANTHROPIC_API_KEY .venv/bin/python - <<'PY'
+import anyio
+from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, TextBlock
+async def main():
+    opts = ClaudeAgentOptions(system_prompt="Reply with one word.", max_turns=1)
+    async for msg in query(prompt="ping", options=opts):
+        if isinstance(msg, AssistantMessage):
+            for b in msg.content:
+                if isinstance(b, TextBlock):
+                    print("NATIVE_OK:", b.text.strip()[:40])
+anyio.run(main)
+PY
+NATIVE_OK: pong
+```
+
+Probe B (`claude -p` subprocess) — not needed; Branch A passed. The subprocess client stays in
+`model_client.py` as the fallback.

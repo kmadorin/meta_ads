@@ -14,6 +14,11 @@
       "args": ["-m", "shopify_mcp"],
       "env": { "SHOPIFY_BASE_URL": "http://localhost:8002" }
     },
+    "pay": {
+      "command": "pay",
+      "args": ["mcp"],
+      "env": {}
+    },
     "apify-fb-ads": {
       "command": "npx",
       "args": [
