@@ -980,9 +980,11 @@
     box.innerHTML = html;
     var sub = subtotal();
     $("sum-subtotal").textContent = money(sub);
-    $("sum-shipping").textContent = sub >= 50 ? "Free" : money(6.00);
-    $("sum-total").innerHTML = money(sub + (sub >= 50 ? 0 : 6.00)) + ' <span class="cur">' + CUR + '</span>';
-    var payTotal = money(sub + (sub >= 50 ? 0 : 6.00));
+    // Shipping is free for this demo so the paid amount stays $3.00 — matching the
+    // cockpit's order_seen revenue and the on-chain confirmation card.
+    $("sum-shipping").textContent = "Free";
+    $("sum-total").innerHTML = money(sub) + ' <span class="cur">' + CUR + '</span>';
+    var payTotal = money(sub);
     $("qr-amount").textContent = payTotal;
     $("sf-amount").innerHTML = payTotal + ' <span class="cur">USDC</span>';
   }
