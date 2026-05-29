@@ -5,7 +5,6 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from shopify_dtu.db import init_db, load_seed
@@ -57,10 +56,3 @@ STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/storefront/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 register_routes(app)
-
-
-@app.get("/", response_class=HTMLResponse)
-async def _root_placeholder() -> str:
-    # Replaced by storefront_ui.router GET / in Task 8; this is only reached
-    # if storefront_ui has not yet registered a "/" route.
-    return "<!doctype html><title>Apitherapy</title><h1>Apitherapy</h1>"
