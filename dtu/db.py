@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS ads (
     lifecycle_state TEXT NOT NULL DEFAULT 'PENDING_REVIEW',
     state_entered_at TEXT NOT NULL,
     fingerprint TEXT,
+    destiny TEXT,
     created_at TEXT NOT NULL
 );
 
@@ -73,6 +74,8 @@ CREATE TABLE IF NOT EXISTS insights_snapshots (
     spend_cents INTEGER NOT NULL,
     conversions INTEGER NOT NULL,
     purchase_roas REAL NOT NULL,
+    hook_rate REAL NOT NULL DEFAULT 0,
+    hold_rate REAL NOT NULL DEFAULT 0,
     captured_at TEXT NOT NULL
 );
 
@@ -116,10 +119,23 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def _add_column_if_missing(conn, table: str, column: str, decl: str) -> None:
+    existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in existing:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+
+
+def _migrate(conn) -> None:
+    _add_column_if_missing(conn, "ads", "destiny", "TEXT")
+    _add_column_if_missing(conn, "insights_snapshots", "hook_rate", "REAL NOT NULL DEFAULT 0")
+    _add_column_if_missing(conn, "insights_snapshots", "hold_rate", "REAL NOT NULL DEFAULT 0")
+
+
 def init_db() -> None:
     os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
     with db() as conn:
         conn.executescript(SCHEMA)
+        _migrate(conn)
         conn.execute(
             "INSERT OR IGNORE INTO sim_state(key, value) VALUES (?, ?)",
             ("epoch_real", str(time.time())),

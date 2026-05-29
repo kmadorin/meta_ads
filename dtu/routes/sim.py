@@ -12,6 +12,10 @@ from dtu.db import get_conn
 
 router = APIRouter()
 
+VALID_DESTINIES = {
+    "WINNER", "WINNER_2", "LOSER", "FATIGUE", "REJECT", "DERIVATIVE", "ORGANIC",
+}
+
 
 def _get_value(conn, key: str, default: str) -> str:
     row = conn.execute("SELECT value FROM sim_state WHERE key=?", (key,)).fetchone()
@@ -65,3 +69,23 @@ async def tick_sim(payload: dict[str, Any], conn=Depends(get_conn)) -> dict[str,
     current = int(_get_value(conn, "ticked_sim_days", "0"))
     _set_value(conn, "ticked_sim_days", str(current + sim_days))
     return {"advanced_sim_days": sim_days}
+
+
+@router.post("/sim/destiny_schedule")
+async def set_destiny_schedule(
+    payload: list[dict[str, Any]], conn=Depends(get_conn)
+) -> dict[str, int]:
+    from fastapi import HTTPException
+
+    # All-or-nothing: an invalid destiny raises before db() commits, so SQLite
+    # rolls back any earlier UPDATEs in this batch (get_conn commits only on
+    # clean exit).
+    updated = 0
+    for entry in payload:
+        destiny = str(entry.get("destiny", ""))
+        ad_id = str(entry.get("ad_id", ""))
+        if destiny not in VALID_DESTINIES:
+            raise HTTPException(status_code=400, detail=f"invalid destiny: {destiny}")
+        cursor = conn.execute("UPDATE ads SET destiny=? WHERE id=?", (destiny, ad_id))
+        updated += cursor.rowcount if cursor.rowcount > 0 else 0
+    return {"updated": updated}
