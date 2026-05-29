@@ -68,9 +68,13 @@ async def outer_loop(deps, http) -> dict[str, Any]:
             ad={"name": c.hook[:40]},
         )
         ad_id = res["ad_id"]
-        # patch link's ad_id now that we know it
-        await deps.update_ad(ad_id, link=f"{config.SHOPIFY_BASE_URL}/storefront/products/"
-                                         f"{sku}?click_id={click_id}&ad_id={ad_id}")
+        # NOTE: the creative's storefront link is immutable on this DTU
+        # (CREATIVE_FIELDS = {"name"}; `link` lives in object_story_spec and the
+        # update route silently drops it). The ad_id isn't known until the ad
+        # exists — after the creative — so the link carries ad_id=PENDING and
+        # attribution keys on click_id (orders carry click_id, contracts §5).
+        # Resolving ad_id into the link pre-click needs a DTU contract change
+        # (out of P5 scope); tracked as a follow-up.
         shipped.append({"ad_id": ad_id, "adset_id": res["adset_id"], "click_id": click_id})
         await emit_action(Event("ads-manager", "shipped",
             thought=f"shipped ad {ad_id}", tool_call="create_ad",
