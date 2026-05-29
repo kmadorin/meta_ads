@@ -72,10 +72,9 @@ def _sim_days_since(created_iso: str | None, sim_time: dict) -> int:
 
 async def _pay_curl(url: str, method: str = "POST", body: dict | None = None) -> dict:
     import asyncio
-    args = ["pay", "--account", config.PAY_ACCOUNT, "curl", url, "--method", method]
+    args = ["pay", "--account", config.PAY_ACCOUNT, "curl", "-s", "-X", method, url]
     if body is not None:
-        args += ["--body", json.dumps(body)]
-    args += ["--json"]
+        args += ["-H", "Content-Type: application/json", "-d", json.dumps(body)]
     proc = await asyncio.create_subprocess_exec(
         *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
     )
