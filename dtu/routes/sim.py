@@ -77,6 +77,9 @@ async def set_destiny_schedule(
 ) -> dict[str, int]:
     from fastapi import HTTPException
 
+    # All-or-nothing: an invalid destiny raises before db() commits, so SQLite
+    # rolls back any earlier UPDATEs in this batch (get_conn commits only on
+    # clean exit).
     updated = 0
     for entry in payload:
         destiny = str(entry.get("destiny", ""))

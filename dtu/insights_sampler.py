@@ -72,7 +72,6 @@ def sample_insights(
     roas = max(0.0, chooser.lognormvariate(0.0, 0.35)) * seed_roas / 2.71828
     if bias is not None:
         roas *= bias[2]
-    if bias is not None:
         hook_rate = _biased_rate(chooser, bias[0])
         hold_rate = _biased_rate(chooser, bias[1])
     else:
