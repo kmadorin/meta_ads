@@ -260,6 +260,9 @@
 <script>
 (function(){
   "use strict";
+  // NOTE: all interpolated strings (CREATIVES headlines/primary_text) are trusted static
+  // data from shared/timeline.js. Do not feed user input into these innerHTML templates
+  // without escaping it first.
   const CREATIVES = window.CREATIVES || {};
   const SIM = window.SIM || {};
   const $ = (id) => document.getElementById(id);

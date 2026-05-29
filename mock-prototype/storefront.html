@@ -801,6 +801,9 @@
 (function () {
   "use strict";
 
+  // NOTE: all interpolated strings (CATALOG titles/descriptions, order ids) are trusted
+  // static data from shared/timeline.js. Do not feed user input into these innerHTML
+  // templates without escaping it first.
   var SIM = window.SIM || { currency: "USDC", store: "Yummi Candles" };
   var CATALOG = window.CATALOG || [];
   var CUR = SIM.currency || "USDC";
@@ -1030,8 +1033,10 @@
     var tx = (orderSeenVisible && ev && ev.tx_sig) ? ev.tx_sig : "4QbuyTaper…7kP";
     $("suc-order").textContent = order;
     $("suc-tx").textContent = tx;
-    // amount reflects the staged taper order ($3.00) by default, else live cart total
-    var amt = cart.length ? subtotal() : 3.00;
+    // A Director-driven auto-success pins to the on-chain order's revenue ($3.00) so the
+    // amount always matches the cockpit, even if a presenter added items to the cart.
+    // A manual checkout reflects the live cart total.
+    var amt = viaDirector ? ((ev && ev.revenue_usdc) || 3.00) : (cart.length ? subtotal() : 3.00);
     $("suc-amount").textContent = money(amt) + " " + CUR;
     $("checkout-form").style.display = "none";
     $("checkout-success").classList.add("show");

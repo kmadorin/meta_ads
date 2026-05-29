@@ -776,7 +776,6 @@
   // ── decision log (reverse chronological) ──
   var LOG_ACTIONS = { shipped:1, topup:1, killed:1, scaled:1, rotated:1, regenerated:1, order_seen:1, run_complete:1, surplus_returned:1 };
   function fmtWhen(e) {
-    // prefer day if this event carries a day context; else t##.#s
     return "t" + e.ts.toFixed(1) + "s";
   }
   function renderLog(events) {
