@@ -33,7 +33,7 @@ def _cache_dir() -> Path:
 
 
 def _placeholder_png() -> bytes:
-    """1x1 transparent PNG used as a fallback when no OpenAI key is configured."""
+    """68-byte 1x1 transparent PNG used as a fallback when no image key is set."""
     sig = b"\x89PNG\r\n\x1a\n"
 
     def chunk(tag: bytes, data: bytes) -> bytes:
@@ -50,8 +50,9 @@ def generate_image_bytes(prompt: str, size: str = "1024x1024") -> bytes:
     """PNG bytes for a prompt.
 
     Uses OpenRouter google/gemini-2.5-flash-image when OPENROUTER_API_KEY or
-    OPENAI_API_KEY is set to a real value; otherwise returns the 67-byte
-    placeholder PNG (hackathon fallback).
+    OPENAI_API_KEY is set to a real value; otherwise returns the 68-byte
+    placeholder PNG (hackathon fallback). `size` is accepted for API
+    compatibility but not yet forwarded to the model (single size only).
     """
     key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
     if not key or key.startswith("sk-...") or key == "REPLACE_ME":

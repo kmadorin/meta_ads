@@ -13,4 +13,4 @@ def test_placeholder_is_67_bytes_and_png(monkeypatch, tmp_path):
     b = mod.generate_image_bytes("anything")
     assert b == mod._placeholder_png()
     assert b.startswith(b"\x89PNG")
-    assert len(b) == len(mod._placeholder_png())
+    assert len(b) == 68  # fixed-size 1x1 placeholder PNG
