@@ -1,9 +1,9 @@
-"""Image proxy service (port 8001).
+"""Inference proxy service (port 8001).
 
-x402-gated `POST /image/generate` — settles $0.04 USDC then returns a cached
-or newly-generated PNG URL. Cache key is SHA256(prompt). Cache hits still emit
-402 then settle (recorded in tx_log.note by the caller; this service does not
-write to the DTU DB).
+x402-gated `POST /v1/images/generate` — settles $0.039 USDC then returns a
+cached or newly-generated PNG URL. Cache key is SHA256(prompt). Cache hits
+still emit 402 then settle (recorded in tx_log.note by the caller; this
+service does not write to the DTU DB).
 
 Static mount: `/img/<hash>.png` serves files from IMAGE_PROXY_CACHE_DIR.
 """
@@ -21,13 +21,13 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from dtu.x402_asgi import X402Middleware, image_resolver
+from dtu.x402_asgi import X402Middleware, inference_resolver
 
-log = logging.getLogger("image_proxy")
+log = logging.getLogger("inference_proxy")
 
 
 def _cache_dir() -> Path:
-    p = Path(os.environ.get("IMAGE_PROXY_CACHE_DIR", "image_proxy/cache"))
+    p = Path(os.environ.get("IMAGE_PROXY_CACHE_DIR", "inference_proxy/cache"))
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -68,13 +68,13 @@ def generate_image_bytes(prompt: str) -> bytes:
         return _placeholder_png()
 
 
-app = FastAPI(title="image_proxy")
-app.add_middleware(X402Middleware, resolver=image_resolver)
+app = FastAPI(title="inference_proxy")
+app.add_middleware(X402Middleware, resolver=inference_resolver)
 
 
 @app.get("/")
 async def root() -> dict[str, str]:
-    return {"service": "image_proxy", "status": "ok"}
+    return {"service": "inference_proxy", "status": "ok"}
 
 
 @app.post("/image/generate")
