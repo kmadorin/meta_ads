@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ads Manager · Yummi Candles</title>
+<link rel="stylesheet" href="shared/director.css">
+<style>
+  :root{
+    --canvas:#F0F2F5; --card:#FFFFFF; --text:#1C1E21; --muted:#65676B;
+    --border:#DADDE1; --blue:#0866FF; --green:#42B72A;
+    --green-dot:#31A24C; --red-dot:#E41E3F; --grey-dot:#BCC0C4; --amber-dot:#F7B928;
+    --hover:#F2F2F2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--canvas); color:var(--text);
+    font-family:system-ui,'Segoe UI',Helvetica,Arial,sans-serif;
+    font-size:13px; line-height:1.4; padding-bottom:70px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* Top bar */
+  .topbar{
+    background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:16px;
+    padding:8px 16px; position:sticky; top:0; z-index:50;
+  }
+  .topbar .logo{
+    width:28px;height:28px;border-radius:50%;background:var(--blue);
+    color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;
+    font-size:15px;flex:none;
+  }
+  .topbar .title{font-size:16px;font-weight:700}
+  .acct-select{
+    display:flex;align-items:center;gap:8px;border:1px solid var(--border);
+    border-radius:6px;padding:6px 10px;background:#fff;cursor:pointer;
+  }
+  .acct-select .acct-dot{width:24px;height:24px;border-radius:6px;background:#FFE3A3;
+    display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  .acct-select .acct-name{font-weight:600;line-height:1.1}
+  .acct-select .acct-id{color:var(--muted);font-size:11px;line-height:1.1}
+  .acct-select .caret{color:var(--muted);font-size:10px;margin-left:4px}
+  .spacer{flex:1}
+  .btn-create{
+    background:var(--green);color:#fff;border:none;border-radius:6px;
+    font-weight:700;font-size:13px;padding:9px 16px;cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  .btn-create:hover{filter:brightness(0.95)}
+  .btn-create .plus{font-size:15px;line-height:1}
+
+  /* Tabs */
+  .tabs{
+    background:var(--card);border-bottom:1px solid var(--border);
+    display:flex;gap:4px;padding:0 16px;
+  }
+  .tab{
+    padding:12px 14px;font-weight:600;color:var(--muted);
+    border-bottom:3px solid transparent;cursor:default;
+  }
+  .tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+  /* Toolbar row */
+  .toolbar{
+    display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--muted);
+  }
+  .toolbar .campaign-chip{
+    background:#E7F0FF;color:#0866FF;border-radius:6px;padding:4px 10px;font-weight:600;
+  }
+  .toolbar .count{font-weight:600;color:var(--text)}
+
+  /* Table container */
+  .table-wrap{
+    margin:0 16px 24px;background:var(--card);border:1px solid var(--border);
+    border-radius:8px;overflow:hidden;
+  }
+  table{width:100%;border-collapse:collapse}
+  thead th{
+    background:#F5F6F7;color:var(--muted);font-weight:600;font-size:12px;
+    text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  thead th.num{text-align:right}
+  tbody td{
+    padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr.adrow{cursor:pointer}
+  tbody tr.adrow:hover{background:var(--hover)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* Toggle switch */
+  .toggle{
+    width:36px;height:20px;border-radius:20px;background:var(--grey-dot);
+    position:relative;display:inline-block;transition:background .15s;flex:none;
+  }
+  .toggle.on{background:var(--green-dot)}
+  .toggle::after{
+    content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+    border-radius:50%;background:#fff;transition:left .15s;
+  }
+  .toggle.on::after{left:18px}
+
+  /* Name cell */
+  .name-cell{display:flex;align-items:center;gap:10px;min-width:240px}
+  .thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;flex:none;
+    border:1px solid var(--border);background:#eee}
+  .name-text{display:flex;flex-direction:column;min-width:0}
+  .name-line{display:flex;align-items:center;gap:6px}
+  .name-headline{font-weight:600;color:var(--blue);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:220px}
+  .name-sub{color:var(--muted);font-size:11px}
+
+  /* Status dot + delivery */
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .dot.green{background:var(--green-dot)}
+  .dot.red{background:var(--red-dot)}
+  .dot.grey{background:var(--grey-dot)}
+  .dot.amber{background:var(--amber-dot)}
+  .delivery{display:flex;align-items:center;gap:7px}
+  .delivery .lbl{font-weight:600}
+  .delivery.green .lbl{color:var(--green-dot)}
+  .delivery.red .lbl{color:var(--red-dot)}
+  .delivery.grey .lbl{color:var(--muted)}
+  .delivery.amber .lbl{color:#B5740E}
+  .results-main{font-weight:600}
+  .results-sub{color:var(--muted);font-size:11px}
+  .dash{color:var(--muted)}
+
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+
+  /* ── Ad preview side panel ── */
+  .panel-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;
+    display:none;
+  }
+  .panel-overlay.open{display:block}
+  .panel{
+    position:fixed;top:0;right:0;bottom:0;width:420px;max-width:92vw;
+    background:#F0F2F5;z-index:201;box-shadow:-4px 0 24px rgba(0,0,0,.2);
+    transform:translateX(100%);transition:transform .2s ease;
+    display:flex;flex-direction:column;
+  }
+  .panel.open{transform:translateX(0)}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;background:#fff;border-bottom:1px solid var(--border);
+  }
+  .panel-head h2{font-size:15px;margin:0;font-weight:700}
+  .panel-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);
+    line-height:1;padding:4px 8px;border-radius:6px}
+  .panel-close:hover{background:var(--hover)}
+  .panel-body{padding:16px;overflow-y:auto;flex:1}
+  .preview-label{color:var(--muted);font-size:11px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+
+  /* Facebook feed card */
+  .fb-card{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .fb-head{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}
+  .fb-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#ddd}
+  .fb-page{display:flex;flex-direction:column;line-height:1.25}
+  .fb-pagename{font-weight:700;font-size:13px}
+  .fb-sponsored{color:var(--muted);font-size:11px;display:flex;align-items:center;gap:4px}
+  .fb-more{margin-left:auto;color:var(--muted);font-size:18px;align-self:flex-start}
+  .fb-primary{padding:0 12px 10px;font-size:14px;line-height:1.45}
+  .fb-img{width:100%;display:block;background:#eee}
+  .fb-linkbar{
+    display:flex;align-items:center;gap:12px;background:#F2F3F5;
+    padding:10px 12px;border-top:1px solid var(--border);
+  }
+  .fb-linkbar .meta{flex:1;min-width:0}
+  .fb-domain{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+  .fb-headline{font-weight:700;font-size:14px;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb-cta{
+    background:#E4E6EB;color:var(--text);border:none;border-radius:6px;
+    font-weight:700;font-size:13px;padding:9px 14px;cursor:default;flex:none;white-space:nowrap;
+  }
+  .fb-footer{display:flex;border-top:1px solid var(--border)}
+  .fb-action{
+    flex:1;text-align:center;padding:8px;color:var(--muted);font-weight:600;font-size:13px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .panel-stats{
+    margin-top:16px;background:#fff;border:1px solid var(--border);border-radius:8px;
+    padding:12px 14px;
+  }
+  .panel-stats .row{display:flex;justify-content:space-between;padding:5px 0;
+    border-bottom:1px solid #EEF0F2;font-size:12px}
+  .panel-stats .row:last-child{border-bottom:none}
+  .panel-stats .row .k{color:var(--muted)}
+  .panel-stats .row .v{font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">▶</div>
+    <div class="title">Ads Manager</div>
+    <div class="acct-select">
+      <div class="acct-dot">🕯️</div>
+      <div>
+        <div class="acct-name" id="acctName">Yummi Candles</div>
+        <div class="acct-id" id="acctId">act_4417026318</div>
+      </div>
+      <span class="caret">▼</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-create"><span class="plus">+</span> Create</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab">Campaigns</div>
+    <div class="tab">Ad sets</div>
+    <div class="tab active">Ads</div>
+  </div>
+
+  <div class="toolbar">
+    <span class="campaign-chip" id="campaignChip">All campaigns</span>
+    <span><span class="count" id="adCount">0</span> ads</span>
+    <span>·</span>
+    <span id="dayLabel">Setup</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:48px">Off/On</th>
+          <th>Ad</th>
+          <th>Delivery</th>
+          <th class="num">Results</th>
+          <th class="num">Reach</th>
+          <th class="num">Impressions</th>
+          <th class="num">Cost per result</th>
+          <th class="num">Amount spent</th>
+          <th class="num">Purchase ROAS</th>
+        </tr>
+      </thead>
+      <tbody id="adRows"></tbody>
+    </table>
+    <div class="empty" id="emptyState">No ads yet — the agent is still generating creatives.</div>
+  </div>
+
+  <!-- Ad preview side panel -->
+  <div class="panel-overlay" id="overlay"></div>
+  <aside class="panel" id="panel" aria-hidden="true">
+    <div class="panel-head">
+      <h2>Ad preview</h2>
+      <button class="panel-close" id="panelClose" aria-label="Close">×</button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </aside>
+
+<script src="shared/timeline.js"></script>
+<script src="shared/director.js"></script>
+<script>
+(function(){
+  "use strict";
+  const CREATIVES = window.CREATIVES || {};
+  const SIM = window.SIM || {};
+  const $ = (id) => document.getElementById(id);
+
+  // ── status → dot color class & label ──
+  function dotClass(status){
+    switch(status){
+      case "Active":
+      case "Learning": return "green";
+      case "Rejected": return "red";
+      case "Off":
+      case "Paused":   return "grey";
+      case "In review":return "amber";
+      default:         return "grey";
+    }
+  }
+  function statusLabel(status){ return status || "In review"; }
+
+  // ── Fold the event log into per-ad current state ──
+  // Returns ordered array of {ad_id, status, insight, killed, creative}
+  function fold(events){
+    const order = [];          // preserve first-seen order of shipped ads
+    const seen = new Set();
+    const state = {};          // ad_id -> {status, insight, killed}
+
+    function ensure(ad_id){
+      if(!state[ad_id]){
+        state[ad_id] = { ad_id, status:"In review", insight:null, killed:false };
+        if(!seen.has(ad_id)){ seen.add(ad_id); order.push(ad_id); }
+      }
+      return state[ad_id];
+    }
+
+    let campaign = null;
+    let day = 0;
+
+    for(const e of events){
+      const a = e.action, r = e.result || {}, args = e.args || {};
+      if(a === "shipped"){
+        campaign = r.campaign || campaign;
+        (r.ad_ids || []).forEach(id => { ensure(id).status = "In review"; });
+      } else if(a === "sim_advanced"){
+        day = r.day != null ? r.day : day;
+        (r.insights || []).forEach(ins => {
+          const s = ensure(ins.ad_id);
+          // latest insight wins (events ascending)
+          if(!s.killed){
+            s.status = ins.status;
+          } else {
+            // killed ads stay Off regardless of any later insight
+            s.status = "Off";
+          }
+          s.insight = ins;
+        });
+      } else if(a === "killed"){
+        const id = args.ad_id; if(id){ const s = ensure(id); s.killed = true; s.status = "Off"; }
+      } else if(a === "rotated"){
+        // cosmetic — keep delivering; no status change required
+      }
+    }
+
+    // ensure killed ads reflect Off even if a sim_advanced for them came earlier
+    Object.values(state).forEach(s => { if(s.killed) s.status = "Off"; });
+
+    return {
+      rows: order.map(id => state[id]),
+      campaign, day
+    };
+  }
+
+  // ── number formatting ──
+  const nf = (n) => Number(n).toLocaleString("en-US");
+  const money = (n) => "$" + Number(n).toFixed(2);
+  const roasFmt = (n) => Number(n).toFixed(2);
+
+  // ── render one table row ──
+  function rowHTML(s){
+    const cr = CREATIVES[s.ad_id] || {};
+    const ins = s.insight;
+    const status = s.status;
+    const dc = dotClass(status);
+    const on = !(status === "Off" || status === "Paused");
+    const headline = cr.headline || s.ad_id;
+
+    // numeric cells
+    let results, reach, impr, cpr, spend, roas;
+    if(ins && status !== "In review" && status !== "Rejected"){
+      const r = ins.results;
+      results = `<div class="results-main tnum">${nf(r)}</div><div class="results-sub">Purchases</div>`;
+      reach  = nf(ins.reach);
+      impr   = nf(ins.impressions);
+      cpr    = ins.cpr_usdc > 0 ? money(ins.cpr_usdc) : '<span class="dash">—</span>';
+      spend  = money(ins.spend_usdc);
+      roas   = ins.roas > 0 ? roasFmt(ins.roas) : '<span class="dash">—</span>';
+    } else if(status === "Rejected"){
+      results = '<span class="dash">—</span>';
+      reach = impr = cpr = spend = roas = '<span class="dash">—</span>';
+    } else {
+      // In review
+      results = '<span class="dash">In review</span>';
+      reach = impr = cpr = spend = roas = '<span class="dash">—</span>';
+    }
+
+    return `
+      <tr class="adrow" data-ad="${s.ad_id}">
+        <td><span class="toggle ${on?'on':''}"></span></td>
+        <td>
+          <div class="name-cell">
+            <img class="thumb" src="${cr.image||''}" alt="">
+            <div class="name-text">
+              <div class="name-line">
+                <span class="dot ${dc}"></span>
+                <span class="name-headline">${headline}</span>
+              </div>
+              <div class="name-sub">${s.ad_id}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="delivery ${dc}">
+            <span class="dot ${dc}"></span>
+            <span class="lbl">${statusLabel(status)}</span>
+          </div>
+        </td>
+        <td class="num">${results}</td>
+        <td class="num">${reach}</td>
+        <td class="num">${impr}</td>
+        <td class="num">${cpr}</td>
+        <td class="num">${spend}</td>
+        <td class="num">${roas}</td>
+      </tr>`;
+  }
+
+  // ── render the Facebook feed preview into the panel ──
+  function renderPreview(ad_id){
+    const cr = CREATIVES[ad_id];
+    if(!cr){ return; }
+    const domain = SIM.domain || "yummicandles.com";
+    $("panelBody").innerHTML = `
+      <div class="preview-label">Facebook Feed</div>
+      <div class="fb-card">
+        <div class="fb-head">
+          <img class="fb-avatar" src="assets/avatar.png" alt="">
+          <div class="fb-page">
+            <span class="fb-pagename">${SIM.store || "Yummi Candles"}</span>
+            <span class="fb-sponsored">Sponsored · 🌐</span>
+          </div>
+          <span class="fb-more">···</span>
+        </div>
+        <div class="fb-primary">${cr.primary_text || ""}</div>
+        <img class="fb-img" src="${cr.image}" alt="">
+        <div class="fb-linkbar">
+          <div class="meta">
+            <div class="fb-domain">${domain}</div>
+            <div class="fb-headline">${cr.headline || ""}</div>
+          </div>
+          <button class="fb-cta">${cr.cta || "Shop Now"}</button>
+        </div>
+        <div class="fb-footer">
+          <div class="fb-action">👍 Like</div>
+          <div class="fb-action">💬 Comment</div>
+          <div class="fb-action">↗ Share</div>
+        </div>
+      </div>`;
+  }
+
+  let openAdId = null;
+  function openPanel(ad_id){
+    openAdId = ad_id;
+    renderPreview(ad_id);
+    $("overlay").classList.add("open");
+    $("panel").classList.add("open");
+    $("panel").setAttribute("aria-hidden","false");
+  }
+  function closePanel(){
+    openAdId = null;
+    $("overlay").classList.remove("open");
+    $("panel").classList.remove("open");
+    $("panel").setAttribute("aria-hidden","true");
+  }
+  $("overlay").addEventListener("click", closePanel);
+  $("panelClose").addEventListener("click", closePanel);
+  window.addEventListener("keydown", (e)=>{ if(e.key === "Escape") closePanel(); });
+
+  // ── main render (idempotent fold from state.events) ──
+  function render(state){
+    const folded = fold(state.events || []);
+    const rows = folded.rows;
+
+    const tbody = $("adRows");
+    const empty = $("emptyState");
+
+    if(rows.length === 0){
+      tbody.innerHTML = "";
+      empty.style.display = "block";
+    } else {
+      empty.style.display = "none";
+      tbody.innerHTML = rows.map(rowHTML).join("");
+    }
+
+    // counts & labels
+    $("adCount").textContent = rows.length;
+    $("campaignChip").textContent = folded.campaign || "All campaigns";
+    $("dayLabel").textContent = folded.day > 0 ? ("Day " + folded.day) : "Setup";
+
+    // bind row clicks
+    tbody.querySelectorAll(".adrow").forEach(tr => {
+      tr.addEventListener("click", () => openPanel(tr.dataset.ad));
+    });
+
+    // keep open panel in sync (preview content is static per ad, but re-validate it still exists)
+    if(openAdId){
+      if(CREATIVES[openAdId]) renderPreview(openAdId);
+      else closePanel();
+    }
+  }
+
+  // account header (static from SIM)
+  $("acctName").textContent = SIM.store || "Yummi Candles";
+  $("acctId").textContent = SIM.ad_account || "act_4417026318";
+
+  Director.init({ durationSec: SIM.durationSec || 90 });
+  Director.onTick(render);
+})();
+</script>
+</body>
+</html>
