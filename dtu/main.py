@@ -49,6 +49,14 @@ def register_routes(app: FastAPI) -> None:
 
     app.include_router(updates.router)
 
+    from pathlib import Path
+
+    from fastapi.staticfiles import StaticFiles
+
+    static_dir = Path(__file__).parent / "manager_static"
+    static_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/manager/static", StaticFiles(directory=str(static_dir)), name="manager_static")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
