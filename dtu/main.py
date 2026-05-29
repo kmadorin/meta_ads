@@ -41,13 +41,13 @@ def register_routes(app: FastAPI) -> None:
     else:
         app.include_router(youtube.router)
         app.include_router(tiktok.router)
-    from dtu.routes import updates
-
-    app.include_router(updates.router)
-
     from dtu.routes import manager
 
     app.include_router(manager.router)
+
+    from dtu.routes import updates
+
+    app.include_router(updates.router)
 
 
 @asynccontextmanager
