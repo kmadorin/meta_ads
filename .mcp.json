@@ -8,6 +8,11 @@
         "DTU_BASE_URL": "http://localhost:8000",
         "DTU_TOKEN": "dtu-dev"
       }
+    },
+    "shopify": {
+      "command": "python",
+      "args": ["-m", "shopify_mcp"],
+      "env": { "SHOPIFY_BASE_URL": "http://localhost:8002" }
     }
   }
 }
