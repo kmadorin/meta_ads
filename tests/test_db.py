@@ -83,3 +83,18 @@ def test_insights_snapshots_has_hook_and_hold_columns() -> None:
 
     assert "hook_rate" in cols
     assert "hold_rate" in cols
+
+
+def test_ads_has_destiny_column_and_init_is_idempotent() -> None:
+    from dtu.db import db, init_db
+
+    with db() as conn:
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(ads)").fetchall()}
+    assert "destiny" in cols
+
+    # init_db must be safe to call again on a DB that already has the column.
+    init_db()
+    init_db()
+    with db() as conn:
+        cols2 = [row["name"] for row in conn.execute("PRAGMA table_info(ads)").fetchall()]
+    assert cols2.count("destiny") == 1
