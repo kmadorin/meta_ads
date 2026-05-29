@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Creative Roulette — Agent Cockpit</title>
+<link rel="stylesheet" href="shared/director.css" />
+<style>
+  :root {
+    --bg:        #FAF7F2;
+    --surface:   #FFFEFB;
+    --surface-2: #F3EEE5;
+    --line:      #E6DFD2;
+    --line-2:    #D3C9B5;
+    --ink:       #1F1A14;
+    --ink-2:     #3D352A;
+    --muted:     #6B5F50;
+    --muted-2:   #9A8E7C;
+
+    --accent:        oklch(62% 0.13 50);
+    --accent-dark:   oklch(50% 0.13 50);
+    --accent-soft:   oklch(94% 0.04 60);
+
+    --ok:        oklch(55% 0.09 150);
+    --ok-soft:   oklch(94% 0.04 150);
+    --warn:      oklch(65% 0.13 70);
+    --warn-soft: oklch(95% 0.05 75);
+    --bad:       oklch(53% 0.16 30);
+    --bad-soft:  oklch(94% 0.05 30);
+    --info:      oklch(55% 0.10 250);
+    --info-soft: oklch(94% 0.04 250);
+    --neutral:   oklch(55% 0.01 80);
+    --neutral-soft: oklch(93% 0.005 80);
+
+    --radius:    10px;
+    --radius-lg: 16px;
+
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 40px;
+
+    --shadow-sm: 0 1px 2px rgba(31, 26, 20, 0.04);
+    --shadow:    0 1px 3px rgba(31, 26, 20, 0.06), 0 6px 16px rgba(31, 26, 20, 0.05);
+    --shadow-lg: 0 4px 8px rgba(31, 26, 20, 0.06), 0 20px 40px rgba(31, 26, 20, 0.08);
+
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: Georgia, "Times New Roman", "Crimson Pro", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { padding: 0 0 70px; }
+
+  /* ─── topbar ─── */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(6px);
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 14px var(--space-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+  .brand {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 23px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 10px;
+    vertical-align: 2px;
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.55;} }
+
+  .topbar-meta {
+    flex: 1;
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .topbar-meta b { color: var(--ink-2); font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .wallet-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .wallet-chip .dot { width:7px; height:7px; border-radius:50%; background:var(--ok); }
+  .wallet-chip .balance { color: var(--ok); font-weight: 700; }
+
+  main { max-width: 1240px; margin: 0 auto; padding: var(--space-xl) var(--space-lg); }
+
+  /* ─── phase swap ─── */
+  .phase { animation: fade-in .4s ease; }
+  .phase[hidden] { display: none; }
+  @keyframes fade-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ─── onboarding ─── */
+  .onboard { max-width: 660px; margin: 40px auto 0; text-align: center; }
+  .onboard .eyebrow {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--accent); font-weight: 700; margin-bottom: 16px;
+  }
+  .onboard h1 {
+    font-family: var(--serif); font-size: 46px; line-height: 1.1;
+    letter-spacing: -0.02em; margin: 0 0 14px; font-weight: 500; text-wrap: pretty;
+  }
+  .onboard .sub {
+    font-size: 17px; color: var(--muted); max-width: 500px;
+    margin: 0 auto 30px; line-height: 1.55; text-wrap: pretty;
+  }
+  .ob-form {
+    display: grid; grid-template-columns: 1fr 140px auto; gap: 10px;
+    max-width: 560px; margin: 0 auto; align-items: end;
+  }
+  .ob-field { text-align: left; }
+  .ob-field label {
+    display: block; font-size: 12px; color: var(--muted);
+    margin-bottom: 5px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .ob-field input {
+    width: 100%; font: inherit; font-size: 16px; padding: 13px 16px;
+    border-radius: 10px; border: 1px solid var(--line-2);
+    background: var(--surface); color: var(--ink);
+  }
+  .ob-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .btn {
+    font: inherit; font-size: 16px; padding: 13px 26px; border-radius: 10px;
+    cursor: pointer; transition: background .2s ease, transform .1s ease;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600;
+  }
+  .btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .console {
+    background: #15110d; color: #f3ece2;
+    border: 1px solid #2a2118; border-radius: 12px;
+    padding: 20px 24px; margin: 32px auto 0; max-width: 560px;
+    font-family: var(--mono); font-size: 13.5px; text-align: left;
+    min-height: 150px; box-shadow: var(--shadow);
+  }
+  .console .cwait { color: #6b5f50; }
+  .console .cline {
+    padding: 5px 0; display: flex; gap: 11px; align-items: baseline;
+    animation: fade-in .3s ease;
+  }
+  .console .cline .mark { color: var(--ok); flex: 0 0 12px; }
+  .console .cline .ctext { color: #f3ece2; }
+  .console .cline .cmeta { color: #b8a98f; }
+  .console .cline.live .ctext::after {
+    content: "▋"; color: var(--accent); margin-left: 2px;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+  /* ─── cockpit ─── */
+  .cockpit-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: var(--space-lg); flex-wrap: wrap; gap: 12px;
+  }
+  .cockpit-head .eyebrow {
+    font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .cockpit-head h2 {
+    font-family: var(--serif); font-size: 30px; margin: 4px 0 0;
+    font-weight: 500; letter-spacing: -0.01em;
+  }
+  .cockpit-head .day-pill {
+    font-family: var(--mono); font-size: 13px; color: var(--accent-dark);
+    background: var(--accent-soft); padding: 6px 14px; border-radius: 999px; font-weight: 600;
+  }
+
+  /* ticker */
+  .ticker {
+    background: #15110d; color: #f3ece2; border-radius: var(--radius-lg);
+    padding: 16px 22px; margin-bottom: var(--space-lg);
+    display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+  }
+  .ticker .who {
+    font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #15110d; background: var(--accent);
+    padding: 4px 10px; border-radius: 999px; font-weight: 700; white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .ticker .thought {
+    font-family: var(--serif); font-style: italic; font-size: 18px;
+    line-height: 1.35; text-wrap: pretty; min-height: 1.35em;
+  }
+  .ticker .thought .caret {
+    display: inline-block; width: 2px; height: 1em; background: var(--accent);
+    margin-left: 2px; vertical-align: -2px; animation: blink 1s steps(2) infinite;
+  }
+
+  /* top grid: wallet + crew */
+  .top-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .panel-head {
+    padding: 16px 22px 12px; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .panel-head h3 { font-family: var(--serif); font-size: 18px; font-weight: 500; margin: 0; }
+  .panel-head .ph-note { font-size: 12px; color: var(--muted-2); font-family: var(--mono); }
+
+  /* wallet */
+  .wallet-body { padding: 20px 22px 22px; }
+  .wallet-balance {
+    font-family: var(--serif); font-size: 52px; font-weight: 500; line-height: 1;
+    letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .wallet-balance .cur { font-family: var(--sans); font-size: 18px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .wallet-flash { transition: color .15s ease; }
+  .wallet-flash.up   { color: var(--ok); }
+  .wallet-flash.down { color: var(--bad); }
+  .wallet-cap { font-family: var(--mono); font-size: 11px; color: var(--muted-2); margin-top: 6px; }
+
+  .wallet-breakdown { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
+  .wb-item {
+    background: var(--surface-2); border-radius: 10px; padding: 12px 14px;
+  }
+  .wb-item .wb-k {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--muted); margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+  }
+  .wb-item .wb-k .swatch { width: 8px; height: 8px; border-radius: 2px; }
+  .wb-item .wb-v { font-family: var(--serif); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .wb-item.revenue .wb-v { color: var(--ok); }
+  .swatch.img { background: var(--info); }
+  .swatch.budget { background: var(--accent); }
+  .swatch.surplus { background: var(--warn); }
+  .swatch.rev { background: var(--ok); }
+
+  /* crew */
+  .crew-body { padding: 8px 0; }
+  .crew-row {
+    display: grid; grid-template-columns: 36px 1fr auto; gap: 12px;
+    align-items: center; padding: 12px 22px; border-top: 1px solid var(--line);
+    transition: background .2s ease;
+  }
+  .crew-row:first-child { border-top: none; }
+  .crew-row.active { background: var(--accent-soft); }
+  .crew-ava {
+    width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+    font-family: var(--serif); font-size: 17px; font-weight: 600; color: #fff;
+  }
+  .crew-ava.strategist { background: oklch(55% 0.12 280); }
+  .crew-ava.creator    { background: var(--accent); }
+  .crew-ava.editor     { background: oklch(55% 0.10 200); }
+  .crew-name { font-weight: 600; font-size: 14px; }
+  .crew-last { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .crew-row.active .crew-last { color: var(--accent-dark); }
+  .crew-stats { text-align: right; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .crew-stats b { color: var(--ink-2); font-weight: 600; }
+  .crew-live {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); margin-left: 6px; vertical-align: 1px;
+    animation: pulse 1.4s ease-in-out infinite; opacity: 0;
+  }
+  .crew-row.active .crew-live { opacity: 1; }
+
+  /* section head */
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: var(--space-lg) 0 var(--space-md);
+  }
+  .section-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 500; margin: 0; letter-spacing: -0.01em; }
+  .section-head .hint { color: var(--muted); font-size: 13px; }
+
+  /* ad grid */
+  .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-md); }
+  .ad {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: var(--shadow-sm); animation: fade-in .35s ease;
+  }
+  .ad-thumb { aspect-ratio: 4 / 3; background: var(--surface-2); position: relative; overflow: hidden; }
+  .ad-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ad.dim .ad-thumb img { filter: grayscale(0.8) opacity(0.55); }
+  .ad-badge {
+    position: absolute; top: 10px; left: 10px;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 4px 9px; border-radius: 999px; border: 1px solid transparent;
+  }
+  .badge-active   { background: var(--ok-soft); color: var(--ok); }
+  .badge-learning { background: var(--info-soft); color: var(--info); }
+  .badge-review   { background: var(--neutral-soft); color: var(--neutral); }
+  .badge-rejected { background: var(--bad-soft); color: var(--bad); }
+  .badge-kill     { background: var(--bad-soft); color: var(--bad); }
+  .badge-scale    { background: var(--ok-soft); color: var(--ok); }
+  .badge-rotate   { background: var(--warn-soft); color: var(--warn); }
+  .badge-regen    { background: var(--accent-soft); color: var(--accent-dark); }
+  .ad-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .ad-hook { font-family: var(--serif); font-size: 16px; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
+  .ad-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: auto; }
+  .ad-meta .x { color: var(--muted-2); }
+  .ad-note { font-size: 12px; color: var(--bad); line-height: 1.35; }
+  .ad-note.regen-note { color: var(--accent-dark); }
+
+  /* decision log */
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li {
+    display: grid; grid-template-columns: 70px 1fr auto; gap: 14px;
+    padding: 13px 22px; border-top: 1px solid var(--line); align-items: flex-start;
+    animation: fade-in .3s ease;
+  }
+  .log li:first-child { border-top: none; }
+  .log .when { font-family: var(--mono); font-size: 12px; color: var(--muted-2); padding-top: 3px; }
+  .log .what { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .log .icon {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-right: 8px;
+  }
+  .icon-shipped { background: var(--accent-soft); color: var(--accent-dark); }
+  .icon-topup   { background: var(--info-soft); color: var(--info); }
+  .icon-killed  { background: var(--bad-soft); color: var(--bad); }
+  .icon-scaled  { background: var(--ok-soft); color: var(--ok); }
+  .icon-rotated { background: var(--warn-soft); color: var(--warn); }
+  .icon-regenerated { background: var(--accent-soft); color: var(--accent-dark); }
+  .icon-order_seen  { background: var(--ok-soft); color: var(--ok); }
+  .icon-run_complete   { background: var(--ink); color: var(--bg); }
+  .icon-surplus_returned { background: var(--warn-soft); color: var(--warn); }
+  .log .what .tht { color: var(--muted); }
+  .log .tx {
+    font-family: var(--mono); font-size: 11px; color: var(--accent-dark);
+    background: var(--accent-soft); padding: 3px 8px; border-radius: 6px;
+    white-space: nowrap; text-align: right;
+  }
+  .log .amt { font-family: var(--mono); font-size: 13px; white-space: nowrap; text-align: right; padding-top: 2px; }
+  .log .amt.up { color: var(--ok); }
+  .log .amt.down { color: var(--bad); }
+
+  /* profit card */
+  .profit {
+    background: linear-gradient(180deg, #15110d, #221a11);
+    color: #f3ece2; border-radius: var(--radius-lg); padding: 28px 32px;
+    margin-bottom: var(--space-lg); box-shadow: var(--shadow); animation: fade-in .4s ease;
+  }
+  .profit .p-eyebrow {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--accent); font-weight: 700; margin-bottom: 14px;
+  }
+  .profit-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .profit-stat .ps-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #b8a98f; margin-bottom: 6px; }
+  .profit-stat .ps-v { font-family: var(--serif); font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+  .profit-stat.surplus .ps-v { color: oklch(72% 0.13 145); }
+  .profit-return {
+    margin-top: 20px; padding-top: 18px; border-top: 1px solid #2a2118;
+    font-size: 13.5px; color: #d8cab0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .profit-return .tx {
+    font-family: var(--mono); font-size: 12px; color: #15110d;
+    background: oklch(72% 0.13 145); padding: 3px 9px; border-radius: 6px; font-weight: 600;
+  }
+
+  .grid-2-1 { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-lg); align-items: start; }
+
+  @media (max-width: 1000px) {
+    .top-grid, .grid-2-1 { grid-template-columns: 1fr; }
+    .profit-stats { grid-template-columns: 1fr; gap: 14px; }
+    .topbar-meta { display: none; }
+    .ob-form { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>Creative Roulette</div>
+    <div class="topbar-meta">
+      <span>store <b id="tbStore">Yummi Candles</b></span>
+      <span>acct <b id="tbAcct">act_4417026318</b></span>
+    </div>
+    <div class="topbar-right">
+      <span class="wallet-chip">
+        <span class="dot"></span>
+        <span>wallet</span>
+        <span class="balance" id="tbBalance">$20.00</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ───────── ONBOARDING ───────── -->
+  <section class="phase" id="phaseOnboard">
+    <div class="onboard">
+      <div class="eyebrow">Autonomous ads for your store</div>
+      <h1>Tell us your store. We'll bring you customers.</h1>
+      <p class="sub">Drop your store URL and a budget in USDC. The crew reads your products, infers your audience, drafts a campaign — and spends only inside the cap you set.</p>
+
+      <form class="ob-form" id="obForm" autocomplete="off">
+        <div class="ob-field">
+          <label for="obUrl">Store URL</label>
+          <input id="obUrl" type="text" value="yummicandles.com" />
+        </div>
+        <div class="ob-field">
+          <label for="obBudget">Budget (USDC)</label>
+          <input id="obBudget" type="text" inputmode="decimal" value="20" />
+        </div>
+        <button class="btn" type="submit" id="obGo">Go →</button>
+      </form>
+
+      <div class="console" id="console" aria-live="polite">
+        <div class="cwait">awaiting launch — press Go (or play below) to start the run…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── COCKPIT ───────── -->
+  <section class="phase" id="phaseCockpit" hidden>
+    <div class="cockpit-head">
+      <div>
+        <div class="eyebrow">Yummi Candles · Sales · 5-variant creative test</div>
+        <h2>Live cockpit</h2>
+      </div>
+      <div class="day-pill" id="dayPill">Day 0</div>
+    </div>
+
+    <!-- thought ticker -->
+    <div class="ticker">
+      <span class="who" id="tickerWho">ads-manager</span>
+      <div class="thought" id="tickerThought"></div>
+    </div>
+
+    <!-- profit card (mounts only at run_complete) -->
+    <div id="profitMount"></div>
+
+    <div class="top-grid">
+      <!-- wallet -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Wallet</h3>
+          <span class="ph-note">USDC · on-chain</span>
+        </div>
+        <div class="wallet-body">
+          <div class="wallet-balance"><span class="wallet-flash" id="balNum">$20.00</span><span class="cur">USDC</span></div>
+          <div class="wallet-cap">per-call cap · $0.05 / image · only spends inside the $20.00 budget</div>
+          <div class="wallet-breakdown">
+            <div class="wb-item">
+              <div class="wb-k"><span class="swatch img"></span>Image gen</div>
+              <div class="wb-v" id="wbImg">$0.00</div>
+            </div>
+            <div class="wb-item">
+              <div class="wb-k"><span class="swatch budget"></span>Ad budget</div>
+              <div class="wb-v" id="wbBudget">$0.00</div>
+            </div>
+            <div class="wb-item">
+              <div class="wb-k"><span class="swatch surplus"></span>Surplus returned</div>
+              <div class="wb-v" id="wbSurplus">$0.00</div>
+            </div>
+            <div class="wb-item revenue">
+              <div class="wb-k"><span class="swatch rev"></span>Revenue</div>
+              <div class="wb-v" id="wbRev">$0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- crew -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Crew</h3>
+          <span class="ph-note">calls · spend</span>
+        </div>
+        <div class="crew-body" id="crewBody"></div>
+      </div>
+    </div>
+
+    <div class="grid-2-1">
+      <div>
+        <div class="section-head"><h2>Creative grid</h2><span class="hint">every variant the crew drafted</span></div>
+        <div class="ad-grid" id="adGrid"></div>
+      </div>
+      <div>
+        <div class="section-head"><h2>Decision log</h2><span class="hint">on-chain actions</span></div>
+        <div class="panel">
+          <ul class="log" id="logList"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="shared/timeline.js"></script>
+<script src="shared/director.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SIM = window.SIM, CREATIVES = window.CREATIVES;
+  var fmt = function (n) {
+    var s = (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+    return s;
+  };
+
+  // ── el refs ──
+  var phaseOnboard = document.getElementById("phaseOnboard");
+  var phaseCockpit = document.getElementById("phaseCockpit");
+  var consoleEl   = document.getElementById("console");
+  var tbStore     = document.getElementById("tbStore");
+  var tbAcct      = document.getElementById("tbAcct");
+  var tbBalance   = document.getElementById("tbBalance");
+  var dayPill     = document.getElementById("dayPill");
+  var tickerWho   = document.getElementById("tickerWho");
+  var tickerThought = document.getElementById("tickerThought");
+  var balNum      = document.getElementById("balNum");
+  var wbImg       = document.getElementById("wbImg");
+  var wbBudget    = document.getElementById("wbBudget");
+  var wbSurplus   = document.getElementById("wbSurplus");
+  var wbRev       = document.getElementById("wbRev");
+  var crewBody    = document.getElementById("crewBody");
+  var adGrid      = document.getElementById("adGrid");
+  var logList     = document.getElementById("logList");
+  var profitMount = document.getElementById("profitMount");
+
+  tbStore.textContent = SIM.store;
+  tbAcct.textContent  = SIM.ad_account;
+
+  // ── Go button: cosmetic, just drives playback ──
+  document.getElementById("obForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (window.Director) window.Director.play();
+  });
+
+  // ── render-state caches (for type-on + count animation, all derivable) ──
+  var lastThoughtKey = null;
+  var typeTimer = null;
+  var lastBalanceShown = SIM.startBalanceUsdc;
+
+  // ── crew config ──
+  var CREW = [
+    { key: "strategist", name: "Strategist", initial: "S" },
+    { key: "creator",    name: "Creator",    initial: "C" },
+    { key: "editor",     name: "Editor",     initial: "E" }
+  ];
+  var ACTION_LABEL = {
+    read_brand: "read brand", plan: "planned campaign",
+    creative_generated: "generated", creative_rejected: "rejected",
+    shipped: "shipped", sim_advanced: "read insights", topup: "funded account",
+    killed: "killed", scaled: "scaled", rotated: "rotated", regenerated: "regenerated",
+    order_seen: "order seen", run_complete: "run complete", surplus_returned: "returned surplus"
+  };
+
+  // ── wallet reducer ──
+  function computeWallet(events) {
+    var bal = SIM.startBalanceUsdc, img = 0, budget = 0, surplus = 0, rev = 0;
+    for (var i = 0; i < events.length; i++) {
+      var e = events[i];
+      bal -= (e.cost_usdc || 0);
+      bal += (e.revenue_usdc || 0);
+      if (e.tool_call === "generate_image") img += (e.cost_usdc || 0);
+      if (e.tool_call === "topup_ad_account") budget += (e.cost_usdc || 0);
+      if (e.action === "surplus_returned") surplus += (e.cost_usdc || 0);
+      rev += (e.revenue_usdc || 0);
+    }
+    return { bal: bal, img: img, budget: budget, surplus: surplus, rev: rev };
+  }
+
+  // ── onboarding console lines (derived from visible read_brand/plan) ──
+  function renderOnboard(events) {
+    var rb = null, pl = null;
+    for (var i = 0; i < events.length; i++) {
+      if (events[i].action === "read_brand") rb = events[i];
+      if (events[i].action === "plan") pl = events[i];
+    }
+    var lines = [];
+    lines.push({ done: !!rb, text: rb ? ("read store · " + rb.result.products + " SKUs") : "reading store…" });
+    if (rb) {
+      var aud = rb.result.audience;
+      var shortAud = aud.length > 42 ? aud.slice(0, 42) + "…" : aud;
+      lines.push({ done: true, text: "inferred audience: " + shortAud });
+    }
+    if (rb && pl) {
+      lines.push({ done: true, text: "drafted plan: " + pl.result.objective + " · " + pl.result.n_variants + " variants · " + fmt(pl.result.budget_usdc) + " budget" });
+    } else if (rb) {
+      lines.push({ done: false, live: true, text: "drafting plan…" });
+    }
+
+    var html = "";
+    for (var j = 0; j < lines.length; j++) {
+      var ln = lines[j];
+      var cls = "cline" + (ln.live ? " live" : "");
+      var mark = ln.done ? "✓" : "·";
+      html += '<div class="' + cls + '"><span class="mark">' + mark + '</span><span class="ctext">' + escapeHtml(ln.text) + "</span></div>";
+    }
+    if (!rb) {
+      html = '<div class="cline live"><span class="mark">·</span><span class="ctext">connecting to yummicandles.com</span></div>';
+    }
+    consoleEl.innerHTML = html;
+  }
+
+  // ── ticker (type-on only when latest event changes) ──
+  function renderTicker(events) {
+    if (!events.length) { tickerWho.textContent = "ads-manager"; tickerThought.textContent = "waiting…"; return; }
+    var latest = events[events.length - 1];
+    tickerWho.textContent = latest.agent;
+    var key = latest.ts + "|" + latest.action;
+    var full = latest.thought || "";
+    if (key === lastThoughtKey) return; // stable: don't re-animate
+    lastThoughtKey = key;
+    if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { tickerThought.textContent = full; return; }
+    var i = 0;
+    tickerThought.innerHTML = '<span class="t"></span><span class="caret"></span>';
+    var span = tickerThought.querySelector(".t");
+    typeTimer = setInterval(function () {
+      i += 2;
+      span.textContent = full.slice(0, i);
+      if (i >= full.length) {
+        clearInterval(typeTimer); typeTimer = null;
+        tickerThought.textContent = full;
+      }
+    }, 14);
+  }
+
+  // ── wallet panel ──
+  function renderWallet(events) {
+    var w = computeWallet(events);
+    tbBalance.textContent = fmt(w.bal);
+    balNum.textContent = fmt(w.bal);
+    // flash direction vs last shown
+    if (w.bal > lastBalanceShown + 0.001) flash("up");
+    else if (w.bal < lastBalanceShown - 0.001) flash("down");
+    lastBalanceShown = w.bal;
+    wbImg.textContent = fmt(w.img);
+    wbBudget.textContent = fmt(w.budget);
+    wbSurplus.textContent = fmt(w.surplus);
+    wbRev.textContent = fmt(w.rev);
+  }
+  var flashTimer = null;
+  function flash(dir) {
+    balNum.classList.remove("up", "down");
+    void balNum.offsetWidth;
+    balNum.classList.add(dir);
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { balNum.classList.remove("up", "down"); }, 500);
+  }
+
+  // ── crew panel ──
+  function renderCrew(events) {
+    var latestAgent = events.length ? events[events.length - 1].agent : null;
+    var html = "";
+    for (var c = 0; c < CREW.length; c++) {
+      var crew = CREW[c];
+      var count = 0, spend = 0, last = null;
+      for (var i = 0; i < events.length; i++) {
+        if (events[i].agent === crew.key) {
+          count++; spend += (events[i].cost_usdc || 0); last = events[i];
+        }
+      }
+      var active = latestAgent === crew.key;
+      var lastLabel = last ? ACTION_LABEL[last.action] || last.action : "idle";
+      html += '<div class="crew-row' + (active ? " active" : "") + '">' +
+        '<div class="crew-ava ' + crew.key + '">' + crew.initial + "</div>" +
+        '<div><div class="crew-name">' + crew.name + '<span class="crew-live"></span></div>' +
+        '<div class="crew-last">' + escapeHtml(lastLabel) + "</div></div>" +
+        '<div class="crew-stats"><b>' + count + '</b> calls · <b>' + fmt(spend) + "</b></div>" +
+        "</div>";
+    }
+    crewBody.innerHTML = html;
+  }
+
+  // ── ad grid: fold lifecycle per ad_id ──
+  var BADGE = {
+    REJECTED: { cls: "badge-rejected", label: "Rejected" },
+    KILL:     { cls: "badge-kill",     label: "Killed" },
+    SCALE:    { cls: "badge-scale",    label: "Scaled" },
+    ROTATE:   { cls: "badge-rotate",   label: "Rotated" },
+    REGEN:    { cls: "badge-regen",    label: "Regenerated" },
+    Active:   { cls: "badge-active",   label: "Active" },
+    Learning: { cls: "badge-learning", label: "Learning" },
+    "In review": { cls: "badge-review", label: "In review" },
+    Rejected: { cls: "badge-rejected", label: "Rejected" }
+  };
+  function renderAds(events) {
+    // order of first appearance + lifecycle state
+    var order = [];
+    var state = {}; // ad_id -> { badge, note }
+    function ensure(id) { if (!state[id]) { state[id] = { badge: null, note: null }; order.push(id); } }
+
+    for (var i = 0; i < events.length; i++) {
+      var e = events[i];
+      var a = e.action;
+      if (a === "creative_generated" && e.result && e.result.ad) {
+        ensure(e.result.ad.ad_id);
+      } else if (a === "creative_rejected" && e.result && e.result.ad) {
+        var rid = e.result.ad.ad_id; ensure(rid);
+        state[rid].badge = "REJECTED";
+        state[rid].note = e.result.ad.reject_reason || null;
+      } else if (a === "regenerated" && e.result && e.result.ad) {
+        // the source ad (args.ad_id) got regenerated; new ad appears
+        if (e.args && e.args.ad_id) { ensure(e.args.ad_id); state[e.args.ad_id].badge = "REGEN"; state[e.args.ad_id].note = (e.result.fix_hint || "") + " → " + e.result.ad.ad_id; state[e.args.ad_id].noteRegen = true; }
+        ensure(e.result.ad.ad_id);
+      } else if (a === "sim_advanced" && e.result && e.result.insights) {
+        for (var k = 0; k < e.result.insights.length; k++) {
+          var ins = e.result.insights[k];
+          ensure(ins.ad_id);
+          // only set from insight if no terminal lifecycle override yet
+          if (!isTerminal(state[ins.ad_id].badge)) state[ins.ad_id].badge = ins.status;
+        }
+      } else if (a === "killed" || a === "scaled" || a === "rotated") {
+        var id = e.args && e.args.ad_id;
+        if (id) { ensure(id); state[id].badge = (a === "killed" ? "KILL" : a === "scaled" ? "SCALE" : "ROTATE"); state[id].note = e.result && e.result.reason; state[id].noteRegen = false; }
+      }
+    }
+
+    var html = "";
+    for (var o = 0; o < order.length; o++) {
+      var aid = order[o];
+      var cr = CREATIVES[aid];
+      if (!cr) continue;
+      var st = state[aid];
+      var badgeKey = st.badge || "In review";
+      var b = BADGE[badgeKey] || BADGE["In review"];
+      var dim = (badgeKey === "REJECTED" || badgeKey === "KILL" || badgeKey === "Rejected" || badgeKey === "REGEN");
+      html += '<article class="ad' + (dim ? " dim" : "") + '">' +
+        '<div class="ad-thumb"><img src="' + cr.image + '" alt="' + escapeHtml(cr.headline) + '" loading="lazy" />' +
+        '<span class="ad-badge ' + b.cls + '">' + b.label + "</span></div>" +
+        '<div class="ad-body">' +
+        '<div class="ad-hook">' + escapeHtml(cr.headline) + "</div>" +
+        '<div class="ad-meta">' + escapeHtml(cr.persona) + ' <span class="x">×</span> ' + escapeHtml(cr.value_driver) + "</div>" +
+        (st.note ? '<div class="ad-note' + (st.noteRegen ? " regen-note" : "") + '">' + escapeHtml(st.note) + "</div>" : "") +
+        "</div></article>";
+    }
+    adGrid.innerHTML = html;
+  }
+  function isTerminal(b) { return b === "REJECTED" || b === "KILL" || b === "SCALE" || b === "ROTATE" || b === "REGEN"; }
+
+  // ── decision log (reverse chronological) ──
+  var LOG_ACTIONS = { shipped:1, topup:1, killed:1, scaled:1, rotated:1, regenerated:1, order_seen:1, run_complete:1, surplus_returned:1 };
+  function fmtWhen(e) {
+    return "t" + e.ts.toFixed(1) + "s";
+  }
+  function renderLog(events) {
+    var rows = [];
+    for (var i = 0; i < events.length; i++) {
+      var e = events[i];
+      if (!LOG_ACTIONS[e.action]) continue;
+      rows.push(e);
+    }
+    rows.reverse();
+    var html = "";
+    for (var r = 0; r < rows.length; r++) {
+      var e = rows[r];
+      var label = ACTION_LABEL[e.action] || e.action;
+      var thought = e.thought || "";
+      if (thought.length > 90) thought = thought.slice(0, 90) + "…";
+      var amt = "";
+      if (e.revenue_usdc) amt = '<div class="amt up">+' + fmt(e.revenue_usdc) + "</div>";
+      else if (e.cost_usdc) amt = '<div class="amt down">-' + fmt(e.cost_usdc) + "</div>";
+      else if (e.tx_sig) amt = '<div class="tx">' + escapeHtml(e.tx_sig) + "</div>";
+      else amt = "<div></div>";
+      html += "<li>" +
+        '<div class="when">' + fmtWhen(e) + "</div>" +
+        '<div class="what"><span class="icon icon-' + e.action + '">' + escapeHtml(label) + "</span>" +
+        '<span class="tht">' + escapeHtml(thought) + "</span></div>" +
+        amt + "</li>";
+    }
+    logList.innerHTML = html || '<li><div class="when">—</div><div class="what"><span class="tht">No decisions yet.</span></div><div></div></li>';
+  }
+
+  // ── profit card (only when run_complete visible) ──
+  function renderProfit(events) {
+    var rc = null, sr = null;
+    for (var i = 0; i < events.length; i++) {
+      if (events[i].action === "run_complete") rc = events[i];
+      if (events[i].action === "surplus_returned") sr = events[i];
+    }
+    if (!rc) { profitMount.innerHTML = ""; return; }
+    var r = rc.result;
+    var returnLine = "";
+    if (sr) {
+      returnLine = '<div class="profit-return"><span>Surplus returned on-chain</span><span class="tx">' + escapeHtml(sr.tx_sig) + "</span></div>";
+    } else {
+      returnLine = '<div class="profit-return"><span>Returning ' + fmt(r.surplus_usdc) + " surplus to the owner's wallet…</span></div>";
+    }
+    profitMount.innerHTML =
+      '<div class="profit"><div class="p-eyebrow">Run complete</div>' +
+      '<div class="profit-stats">' +
+        '<div class="profit-stat"><div class="ps-k">Spent</div><div class="ps-v">' + fmt(r.spent_usdc) + "</div></div>" +
+        '<div class="profit-stat"><div class="ps-k">Earned</div><div class="ps-v">' + fmt(r.earned_usdc) + "</div></div>" +
+        '<div class="profit-stat surplus"><div class="ps-k">Surplus</div><div class="ps-v">' + fmt(r.surplus_usdc) + "</div></div>" +
+      "</div>" + returnLine + "</div>";
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // ── master render (idempotent fold) ──
+  function render(state) {
+    var events = state.events;
+    var planVisible = events.some(function (e) { return e.action === "plan"; });
+
+    if (!planVisible) {
+      // onboarding phase
+      if (phaseCockpit.hidden === false) { phaseCockpit.hidden = true; }
+      if (phaseOnboard.hidden) { phaseOnboard.hidden = false; }
+      renderOnboard(events);
+      // keep topbar balance accurate even in onboarding
+      tbBalance.textContent = fmt(computeWallet(events).bal);
+      return;
+    }
+
+    // cockpit phase
+    if (phaseOnboard.hidden === false) { phaseOnboard.hidden = true; }
+    if (phaseCockpit.hidden) { phaseCockpit.hidden = false; }
+
+    dayPill.textContent = "Day " + state.day;
+    renderTicker(events);
+    renderProfit(events);
+    renderWallet(events);
+    renderCrew(events);
+    renderAds(events);
+    renderLog(events);
+  }
+
+  // ── boot ──
+  window.Director.init({ durationSec: SIM.durationSec });
+  window.Director.onTick(render);
+})();
+</script>
+</body>
+</html>

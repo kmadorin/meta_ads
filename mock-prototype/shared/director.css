@@ -1,0 +1,13 @@
+/* shared/director.css — control bar fixed to bottom; surface-agnostic. */
+*,*::before,*::after{box-sizing:border-box}
+.cr-bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;align-items:center;
+  gap:12px;padding:10px 16px;background:#15110d;color:#f3ece2;font:13px/1.2 system-ui,sans-serif;
+  border-top:1px solid #2a2118}
+.cr-bar button{background:#2a2118;color:#f3ece2;border:1px solid #3d3022;border-radius:6px;
+  padding:6px 10px;cursor:pointer;font:inherit}
+.cr-bar button:hover{background:#3d3022}
+.cr-bar .cr-spacer{flex:1}
+.cr-bar .cr-time{font-variant-numeric:tabular-nums;opacity:.8}
+.cr-bar .cr-speed[data-active="1"]{outline:2px solid #d9a441}
+.cr-scrub{flex:2;accent-color:#d9a441}
+.cr-day{font-weight:600;color:#d9a441}
