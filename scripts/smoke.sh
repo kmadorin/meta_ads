@@ -26,12 +26,12 @@ curl_code() {
 }
 
 dtu_code=$(curl_code "http://localhost:${DTU_PORT}/")
-img_code=$(curl_code "http://localhost:${IMAGE_PROXY_PORT}/")
+inference_code=$(curl_code "http://localhost:${IMAGE_PROXY_PORT}/")
 dash_code=$(curl_code "http://localhost:${DASHBOARD_PORT}/")
 
-echo "$dtu_code $img_code $dash_code"
+echo "$dtu_code $inference_code $dash_code"
 
-if [[ "$dtu_code" == "200" && "$img_code" == "200" && "$dash_code" == "200" ]]; then
+if [[ "$dtu_code" == "200" && "$inference_code" == "200" && "$dash_code" == "200" ]]; then
   exit 0
 else
   exit 1

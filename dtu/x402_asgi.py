@@ -60,17 +60,19 @@ def topup_resolver(method: str, path: str, body: "dict[str, Any]") -> "dict[str,
     }
 
 
-def image_resolver(method: str, path: str, body: "dict[str, Any]") -> "dict[str, Any] | None":
-    if method != "POST" or path != "/image/generate":
+def inference_resolver(method: str, path: str, body: "dict[str, Any]") -> "dict[str, Any] | None":
+    # payTo reads INFERENCE_TREASURY (shared-contracts §7 settle destination)
+    # and falls back to DTU_TREASURY so the demo works with today's .env.
+    if method != "POST" or path != "/v1/images/generate":
         return None
     return {
         "scheme": "exact",
         "network": os.environ["SOLANA_NETWORK_CAIP"],
-        "maxAmountRequired": "40000",
+        "maxAmountRequired": "39000",
         "asset": os.environ["USDC_MINT_DEVNET"],
-        "payTo": os.environ["DTU_TREASURY"],
+        "payTo": os.environ.get("INFERENCE_TREASURY") or os.environ["DTU_TREASURY"],
         "resource": None,
-        "description": "AI image generation (gpt-image-1)",
+        "description": "AI image generation (google/gemini-2.5-flash-image)",
         "mimeType": "application/json",
         "maxTimeoutSeconds": 60,
         "extra": {"feePayer": "CKPKJWNdJEqa81x7CkZ14BVPiY6y16Sxs7owznqtWYp5"},
