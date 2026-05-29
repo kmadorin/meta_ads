@@ -39,9 +39,15 @@ async def test_insights_poll_persists_snapshot(client) -> None:
     assert snaps[0]["hold_rate"] is not None
 
 
-async def test_insights_poll_dedups_snapshot_per_bucket(client) -> None:
+async def test_insights_poll_dedups_snapshot_per_bucket(client, monkeypatch) -> None:
     # AC2: a second poll within the same 60-sim-sec bucket reuses the cached
     # sample and writes at most one snapshot per bucket (no duplicate spam).
+    # The sim clock runs at 4800x, so a real-time bucket is ~12ms wide; pin the
+    # bucket so two sequential polls land in the same bucket deterministically.
+    from dtu.routes import insights as insights_route
+
+    monkeypatch.setattr(insights_route, "_bucket", lambda: 999999)
+    insights_route._CACHE.clear()
     await _insert_ad("120200000000041")
 
     await client.get("/120200000000041/insights")
