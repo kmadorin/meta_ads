@@ -46,25 +46,37 @@ def _placeholder_png() -> bytes:
     return sig + ihdr + idat + iend
 
 
-def generate_image_bytes(prompt: str) -> bytes:
-    """Generate PNG bytes for a prompt.
+def generate_image_bytes(prompt: str, size: str = "1024x1024") -> bytes:
+    """PNG bytes for a prompt.
 
-    Calls OpenAI gpt-image-1 when OPENAI_API_KEY looks real. Otherwise logs a
-    warning and returns a placeholder PNG (hackathon fallback).
+    Uses OpenRouter google/gemini-2.5-flash-image when OPENROUTER_API_KEY or
+    OPENAI_API_KEY is set to a real value; otherwise returns the 67-byte
+    placeholder PNG (hackathon fallback).
     """
-    key = os.environ.get("OPENAI_API_KEY", "")
+    key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
     if not key or key.startswith("sk-...") or key == "REPLACE_ME":
-        log.warning("OPENAI_API_KEY missing or placeholder — returning placeholder PNG")
+        log.warning("no real image key set — returning placeholder PNG")
         return _placeholder_png()
     try:
-        from openai import OpenAI
+        import httpx
 
-        client = OpenAI(api_key=key)
-        resp = client.images.generate(model="gpt-image-1", prompt=prompt, size="1024x1024", n=1)
-        b64 = resp.data[0].b64_json
+        resp = httpx.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}"},
+            json={
+                "model": "google/gemini-2.5-flash-image",
+                "messages": [{"role": "user", "content": f"Generate an ad image: {prompt}"}],
+                "modalities": ["image", "text"],
+            },
+            timeout=60,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        images = data["choices"][0]["message"]["images"]
+        b64 = images[0]["image_url"]["url"].split(",", 1)[1]
         return base64.b64decode(b64)
     except Exception as exc:  # pragma: no cover - network path
-        log.exception("OpenAI generation failed: %s — falling back to placeholder", exc)
+        log.exception("OpenRouter generation failed: %s — placeholder", exc)
         return _placeholder_png()
 
 
@@ -77,10 +89,16 @@ async def root() -> dict[str, str]:
     return {"service": "inference_proxy", "status": "ok"}
 
 
-@app.post("/image/generate")
+@app.get("/healthz")
+async def healthz() -> dict[str, bool]:
+    return {"ok": True}
+
+
+@app.post("/v1/images/generate")
 async def generate(request: Request) -> JSONResponse:
     body = await request.json()
     prompt = body.get("prompt")
+    size = body.get("size", "1024x1024")
     if not prompt or not isinstance(prompt, str):
         raise HTTPException(status_code=400, detail="prompt required")
 
@@ -90,13 +108,15 @@ async def generate(request: Request) -> JSONResponse:
 
     cache_hit = path.exists()
     if not cache_hit:
-        png_bytes = generate_image_bytes(prompt)
+        png_bytes = generate_image_bytes(prompt, size)
         path.write_bytes(png_bytes)
 
     host = request.headers.get("host", "localhost:8001")
     scheme = request.url.scheme
     url = f"{scheme}://{host}/img/{digest}.png"
-    return JSONResponse({"url": url, "cache_hit": cache_hit})
+    return JSONResponse(
+        {"url": url, "cache_hit": cache_hit, "cost_usdc": 0.039, "prompt_sha256": digest}
+    )
 
 
 # Static mount must be added after route declarations so the route handler
