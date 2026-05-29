@@ -35,6 +35,17 @@ class Event:
 
     def to_wire(self) -> dict[str, Any]:
         d = asdict(self)
+        if self.target_id and self.action in {
+            "shipped",
+            "killed",
+            "scaled",
+            "rotated",
+            "regenerated",
+            "creative_rejected",
+            "creative_generated",
+            "order_seen",
+        }:
+            d["args"].setdefault("ad_id", self.target_id)
         d.pop("target_id", None)
         return d
 

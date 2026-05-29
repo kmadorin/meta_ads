@@ -110,7 +110,9 @@ async def outer_loop(deps, http) -> dict[str, Any]:
                     earned += o.amount_usdc
                     await emit_action(Event("ads-manager", "order_seen",
                         thought=f"order {o.order_id} ${o.amount_usdc:.2f} → ad {o.ad_id}",
-                        target_id=o.ad_id, tx_sig=o.tx_sig, cost_usdc=0.0), http)
+                        target_id=o.ad_id, tx_sig=o.tx_sig, cost_usdc=0.0,
+                        args={"amount_usdc": o.amount_usdc, "order_id": o.order_id},
+                        result={"amount_usdc": o.amount_usdc, "order_id": o.order_id}), http)
 
             decision = apply_policy(ad, metrics, orders)
             if decision.kind == "KILL":
@@ -147,13 +149,21 @@ async def outer_loop(deps, http) -> dict[str, Any]:
     surplus = max(0.0, earned - spent)
     await emit_action(Event("ads-manager", "run_complete",
         thought=f"spent ${spent:.2f}, earned ${earned:.2f}, surplus ${surplus:.2f}",
-        result={"spent": spent, "earned": earned, "surplus": surplus}), http)
+        result={
+            "spent_usdc": spent,
+            "earned_usdc": earned,
+            "surplus_usdc": surplus,
+            "spent": spent,
+            "earned": earned,
+            "surplus": surplus,
+        }), http)
 
     # 8. return surplus → owner-pocket
     tx = await deps.pay_send(config.OWNER_POCKET, surplus if surplus > 0 else 0.0)
     await emit_action(Event("ads-manager", "surplus_returned",
         thought=f"returned ${surplus:.2f} to owner-pocket",
         target_id=config.OWNER_POCKET, tx_sig=tx.get("tx_sig"),
-        cost_usdc=0.0, result=tx), http)
+        cost_usdc=0.0,
+        result={"surplus_usdc": surplus, **tx}), http)
 
     return {"spent": spent, "earned": earned, "surplus": surplus}

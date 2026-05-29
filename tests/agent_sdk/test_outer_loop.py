@@ -9,9 +9,12 @@ from agent_sdk.loop import outer_loop
 class Captured:
     def __init__(self):
         self.events = []
+        self.timeline = []
 
     async def post(self, url, json=None, **kw):
-        if url.endswith("/decision"):
+        if "/api/timeline" in url:
+            self.timeline.append(json)
+        elif url.endswith("/decision"):
             self.events.append(json["action"])
         class R: status_code = 200
         return R()
@@ -116,6 +119,22 @@ async def test_full_run_emits_every_decision_and_surplus(monkeypatch):
                    "shipped", "sim_advanced", "killed", "scaled", "rotated",
                    "regenerated", "order_seen", "run_complete", "surplus_returned"}:
         assert action in seen, f"missing event: {action} (saw {sorted(seen)})"
+
+    shipped = [e for e in captured.timeline if e["action"] == "shipped"]
+    assert shipped
+    assert shipped[0]["args"]["ad_id"].startswith("ad_")
+
+    order_seen = [e for e in captured.timeline if e["action"] == "order_seen"]
+    assert order_seen
+    assert order_seen[0]["args"]["amount_usdc"] == 3.0
+    assert order_seen[0]["result"]["amount_usdc"] == 3.0
+
+    run_complete = [e for e in captured.timeline if e["action"] == "run_complete"][-1]
+    assert run_complete["result"]["spent_usdc"] > 0
+    assert run_complete["result"]["earned_usdc"] == 3.0
+
+    surplus_returned = [e for e in captured.timeline if e["action"] == "surplus_returned"][-1]
+    assert surplus_returned["result"]["surplus_usdc"] >= 0
 
 
 async def _aretn(v):

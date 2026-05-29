@@ -47,6 +47,20 @@ async def test_emit_action_writes_three_sinks(capsys):
     assert "killed" in out and "ad_1" in out
 
 
+def test_event_to_wire_preserves_target_id_as_args_ad_id():
+    ev = Event(
+        agent="ads-manager",
+        action="scaled",
+        thought="scale winner",
+        target_id="ad_1",
+    )
+
+    body = ev.to_wire()
+
+    assert "target_id" not in body
+    assert body["args"]["ad_id"] == "ad_1"
+
+
 @pytest.mark.asyncio
 async def test_emit_action_survives_sse_failure(capsys):
     class FlakyHTTP(FakeHTTP):

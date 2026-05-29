@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch DTU, image proxy, and dashboard in a 3-pane tmux session.
+# Launch DTU, image proxy, Shopify DTU, and cockpit in a tmux session.
 # Fall back to background processes when tmux is unavailable or unusable.
 set -euo pipefail
 
@@ -49,9 +49,8 @@ stop_pidfile() {
 }
 
 start_background() {
-  local uvicorn_bin streamlit_bin
+  local uvicorn_bin
   uvicorn_bin="$(resolve_bin uvicorn)"
-  streamlit_bin="$(resolve_bin streamlit)"
 
   stop_pidfile "$RUN_DIR/dtu.pid"
   stop_pidfile "$RUN_DIR/inference_proxy.pid"
@@ -67,7 +66,7 @@ start_background() {
   PYTHONPATH="$ROOT" nohup "$uvicorn_bin" shopify_dtu.main:app --port "$SHOPIFY_PORT" >"$RUN_DIR/shopify.log" 2>&1 &
   echo "$!" >"$RUN_DIR/shopify.pid"
 
-  PYTHONPATH="$ROOT" nohup "$streamlit_bin" run dashboard/app.py --server.port "$DASHBOARD_PORT" --server.headless true >"$RUN_DIR/dashboard.log" 2>&1 &
+  PYTHONPATH="$ROOT" nohup "$uvicorn_bin" cockpit.main:app --port "$DASHBOARD_PORT" >"$RUN_DIR/cockpit.log" 2>&1 &
   echo "$!" >"$RUN_DIR/dashboard.pid"
 
   echo "services launched in background"
@@ -84,7 +83,7 @@ start_tmux() {
   "$tmux_cmd" -S "$TMUX_SOCKET" split-window -t "$SESSION:services" -v \
     "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin uvicorn) shopify_dtu.main:app --port $SHOPIFY_PORT" || return 1
   "$tmux_cmd" -S "$TMUX_SOCKET" split-window -t "$SESSION:services" -v \
-    "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin streamlit) run dashboard/app.py --server.port $DASHBOARD_PORT --server.headless true" || return 1
+    "cd '$ROOT' && PYTHONPATH='$ROOT' $(resolve_bin uvicorn) cockpit.main:app --port $DASHBOARD_PORT" || return 1
   "$tmux_cmd" -S "$TMUX_SOCKET" select-layout -t "$SESSION:services" tiled || return 1
   echo "tmux session '$SESSION' launched. Attach with: tmux -S $TMUX_SOCKET attach -t $SESSION"
 }
@@ -99,4 +98,4 @@ fi
 echo "DTU         -> http://localhost:$DTU_PORT"
 echo "inference_proxy -> http://localhost:$IMAGE_PROXY_PORT"
 echo "shopify     -> http://localhost:$SHOPIFY_PORT"
-echo "dashboard   -> http://localhost:$DASHBOARD_PORT"
+echo "cockpit     -> http://localhost:$DASHBOARD_PORT"
