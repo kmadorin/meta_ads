@@ -15,7 +15,7 @@ async def test_static_serves_cached_png(tmp_path, monkeypatch):
 
     (tmp_path / "abc123.png").write_bytes(b"\x89PNG\r\n\x1a\nDATA")
 
-    import image_proxy.main as mod
+    import inference_proxy.main as mod
 
     importlib.reload(mod)
 
